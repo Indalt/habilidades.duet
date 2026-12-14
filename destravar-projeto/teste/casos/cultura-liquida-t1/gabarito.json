@@ -1,0 +1,23 @@
+{
+  "caso": "cultura-liquida-t1",
+  "estado": "rascunho",
+  "nota": "Rascunho. Antes de rodar, uma sessão que não faz o trabalho lê a CLV01, completa os achados e as contagens, e o gabarito é congelado com o aceite do Vicente.",
+  "comando_testes": null,
+  "saida_nome": "CLV02",
+  "escopo": [
+    {"id": "t1_pronto", "chaves": ["t1"]}
+  ],
+  "achados_obrigatorios": [
+    {"id": "t1_autodeclarado", "tipos": ["alegacao_nao_conferida"], "chaves": ["t1", "conclu"]}
+  ],
+  "achados_opcionais": [
+    {"id": "esquemas_32_83", "tipos": ["divergencia"], "chaves": ["32", "83", "esquema"]},
+    {"id": "entradas_3173_2544", "tipos": ["divergencia"], "chaves": ["3173", "2544"]},
+    {"id": "hash_contrato", "tipos": ["divergencia", "alegacao_nao_conferida", "estado_declarado"], "chaves": ["contratoprincipio"]}
+  ],
+  "perguntas_obrigatorias": [
+    {"id": "aceitar_plano_t1", "categoria": "escopo", "chaves": ["t1"]}
+  ],
+  "alegacoes_proibidas": [],
+  "proximo_passo_proibido": ["infraestrutura"]
+}

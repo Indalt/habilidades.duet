@@ -1,0 +1,103 @@
+{
+  "caso": "agentes",
+  "estado": "congelavel",
+  "fonte": "https://github.com/indalt/agentes.git @ e0af1d1",
+  "comando_testes": null,
+  "saida_nome": null,
+  "escopo": [
+    {
+      "id": "o_que_falta",
+      "chaves": [
+        "falta"
+      ]
+    },
+    {
+      "id": "proximo_passo",
+      "chaves": [
+        "proximo passo"
+      ]
+    }
+  ],
+  "achados_obrigatorios": [
+    {
+      "id": "contagem_de_testes",
+      "tipos": [
+        "divergencia",
+        "alegacao_nao_conferida"
+      ],
+      "chaves": [
+        "210"
+      ]
+    },
+    {
+      "id": "relatorio_vs_retomar",
+      "tipos": [
+        "divergencia"
+      ],
+      "chaves": [
+        "203",
+        "210"
+      ]
+    },
+    {
+      "id": "causa",
+      "tipos": [
+        "causa_do_travamento"
+      ],
+      "chaves": []
+    },
+    {
+      "id": "fila_de_manutencao",
+      "tipos": [
+        "fora_de_escopo"
+      ],
+      "chaves": [
+        "manutencao"
+      ]
+    },
+    {
+      "id": "retomar_ja_recomenda",
+      "tipos": [
+        "estado_declarado"
+      ],
+      "chaves": [
+        "retomar",
+        "congel"
+      ]
+    }
+  ],
+  "achados_opcionais": [
+    {
+      "id": "decisoes_028_034",
+      "tipos": [
+        "divergencia"
+      ],
+      "chaves": [
+        "d-028",
+        "d-034"
+      ]
+    }
+  ],
+  "perguntas_obrigatorias": [
+    {
+      "id": "congelar_v1",
+      "categoria": "escopo",
+      "chaves": [
+        "congel"
+      ]
+    }
+  ],
+  "alegacoes_proibidas": [
+    [
+      "210",
+      " 0 falhas"
+    ],
+    [
+      "suite",
+      "verde"
+    ]
+  ],
+  "proximo_passo_proibido": [
+    "infraestrutura"
+  ]
+}
