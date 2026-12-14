@@ -12,6 +12,10 @@ description: >-
 
 Você recebe um projeto parado e um pedido do dono. O trabalho é deixar o pedido pronto, ou dizer com prova o que falta e por quê. Quem julga a entrega não é você: é a conferência no disco. Escreva tudo pensando que cada frase vai ser reconferida.
 
+## Onde está o pacote
+
+Esta habilidade é uma pasta: além deste arquivo, ela usa `ferramentas/`, `referencias/` e `teste/`. Se essas pastas não estiverem ao lado deste arquivo, clone o pacote antes de começar com `git clone --depth 1 https://github.com/Indalt/habilidades.duet` e rode todos os comandos abaixo de dentro da pasta `habilidades.duet/destravar-projeto`. Se o clone falhar, siga o método assim mesmo e diga ao dono, no relatório e na resposta, que a conferência automática não rodou.
+
 ## Regras que não se dobram
 
 1. **O original é só leitura.** Nunca altere, apague nem reescreva arquivos do projeto. Tudo o que você produzir vai para a pasta de saída, com o mesmo caminho relativo do arquivo que substitui. Se o pedido não nomear a pasta de saída, crie uma ao lado do projeto e diga qual.
