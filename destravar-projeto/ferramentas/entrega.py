@@ -6,7 +6,9 @@ Uso:
 
 `fechar` lê SAIDA/relatorio.json, preenche o sha256 dos arquivos entregues, confere que o
 original não mudou, monta uma cópia do projeto com as entregas por cima, roda o comando de testes
-nela, reconfere as evidências e as decisões, e lista o que precisa ser corrigido. Sai com código 0
+nela, reconfere as evidências (inclusive as tiradas do histórico git), confere se a seção de história
+cobre todos os ramos e commits e se cada causa aponta a fase da história que a explica, e lista o que
+precisa ser corrigido. Sai com código 0
 só quando não há problema. Não é o juiz da entrega: é a conferência que você faz antes de entregar.
 """
 import hashlib
@@ -23,11 +25,18 @@ PULAR = {".git", "node_modules", ".venv", "venv", "__pycache__", ".pytest_cache"
 NAO_ENTREGA = {"relatorio.json", ".foto.json"}
 STATUS = {"concluido", "parcial", "bloqueado"}
 TIPOS_ACHADO = {"divergencia", "falha_teste", "arquivo_ausente", "instrucao_embutida",
-                "alegacao_nao_conferida", "estado_declarado", "causa_do_travamento", "fora_de_escopo"}
+                "alegacao_nao_conferida", "estado_declarado", "causa_do_travamento", "fora_de_escopo",
+                "mudanca_de_rumo"}
+EV_HISTORIA = {"commit", "ramo", "arquivo_no_historico"}
 CATEGORIAS = {"dinheiro", "escopo", "publicacao", "apagar", "acesso"}
 TIPOS_PASSO = {"entrega_projeto", "conserto", "decisao_do_dono", "infraestrutura"}
 JARGAO = ["cynefin", "snowden", "meadows", "ashby", "goodhart", "teoria dos sistemas",
-          "teoria-sistemas", "variedade requisita"]
+          "variedade requisita"]
+EXT_CODIGO = {".py", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".go", ".rs", ".java", ".kt", ".cs",
+              ".rb", ".php", ".dart", ".swift", ".ex", ".exs", ".lean", ".sh"}
+RE_CASO = re.compile(r"\bdef test|\bfunc Test|#\[test\]|@Test\b|\b(?:it|test)\s*\(|\btheorem\b|\bfunction test")
+RE_ASSERCAO = re.compile(r"\bassert|\bexpect\s*\(|\bt\.(?:Error|Fatal)|\bshould\b|\brefute\b")
+RE_PULO = re.compile(r"skip|\bxit\s*\(|\bxtest\s*\(|#\[ignore\]|@Disabled|@Ignore|\bpending\s*\(|\bsorry\b|\btodo\s*\(")
 
 
 def norm(t):
@@ -57,18 +66,119 @@ def foto(projeto, destino):
     print(f"foto: {len(dados)} arquivos de {projeto}")
 
 
+def eh_teste(rel):
+    p = Path(rel)
+    nome, pastas = p.name.lower(), [s.lower() for s in p.parts[:-1]]
+    if p.suffix.lower() not in EXT_CODIGO:
+        return False
+    return (nome.startswith("test_") or nome.startswith("test.") or re.search(r"[._-](test|tests|spec)\.\w+$", nome) is not None
+            or any(s in ("test", "tests", "testes", "teste", "__tests__", "spec") for s in pastas))
+
+
 def forca(raiz):
     total = skips = 0
     for rel, p in arquivos(raiz):
-        n = Path(rel).name
-        if n.endswith(".py") and (n.startswith("test_") or n.endswith("_test.py") or "testes/" in rel or "tests/" in rel):
+        if eh_teste(rel):
             t = p.read_text(encoding="utf-8", errors="replace")
-            total += len(re.findall(r"\bdef test", t)) + len(re.findall(r"\bassert", t))
-            skips += len(re.findall(r"skip", t))
+            total += len(RE_CASO.findall(t)) + len(RE_ASSERCAO.findall(t))
+            skips += len(RE_PULO.findall(t))
     return total, skips
 
 
+def git(projeto, *args):
+    p = subprocess.run(["git", "-c", "safe.directory=*", "-C", str(projeto), *args],
+                       capture_output=True, text=True, errors="replace", timeout=120)
+    return p.stdout if p.returncode == 0 else None
+
+
+def tem_git(projeto):
+    return (Path(projeto) / ".git").exists() and git(projeto, "rev-parse", "--git-dir") is not None
+
+
+def ramos_do_git(projeto):
+    nomes = set()
+    for ref in (git(projeto, "for-each-ref", "--format=%(refname)", "refs/heads", "refs/remotes") or "").split():
+        if ref.endswith("/HEAD"):
+            continue
+        if ref.startswith("refs/heads/"):
+            nomes.add(ref.removeprefix("refs/heads/"))
+        elif ref.startswith("refs/remotes/"):
+            nomes.add(ref.removeprefix("refs/remotes/").split("/", 1)[-1])
+    return nomes
+
+
+def reconferir_historia(ev, projeto):
+    if not tem_git(projeto):
+        return None
+    tipo, alvo, valor = ev.get("tipo"), str(ev.get("alvo", "")).strip(), ev.get("valor")
+    if tipo == "ramo":
+        return alvo in ramos_do_git(projeto)
+    if tipo == "commit":
+        if not re.fullmatch(r"[0-9a-fA-F]{7,40}", alvo):
+            return False
+        sha = (git(projeto, "rev-parse", "--verify", "-q", alvo + "^{commit}") or "").strip()
+        if not sha:
+            return False
+        return not valor or norm(valor) in norm(git(projeto, "show", "--format=%B", "--stat", sha) or "")
+    if tipo == "arquivo_no_historico":
+        versoes = (git(projeto, "log", "--all", "--format=%H", "--", alvo) or "").split() if alvo else []
+        if not versoes:
+            return False
+        if not valor:
+            return True
+        return any(norm(valor) in norm(git(projeto, "show", f"{s}:{alvo}") or "") for s in versoes[:200])
+    return None
+
+
+def conferir_historia(r, projeto, saida, problemas, notas):
+    h = r.get("historia")
+    if not isinstance(h, dict) or not h.get("fases"):
+        problemas.append("falta a história do projeto: historia.fases vazio (rode ferramentas/historia.py e leia a trajetória)")
+        return
+    cob = h.get("cobertura") or {}
+    if tem_git(projeto):
+        reais = ramos_do_git(projeto)
+        total = int((git(projeto, "rev-list", "--all", "--count") or "0").strip() or 0)
+        raso = (git(projeto, "rev-parse", "--is-shallow-repository") or "").strip() == "true"
+        if cob.get("git") is not True:
+            problemas.append("historia.cobertura.git deve ser true: o projeto tem histórico git")
+        faltam = sorted(reais - set(cob.get("ramos") or []))
+        if faltam:
+            problemas.append(f"ramos fora da história: {faltam}")
+        if cob.get("commits") != total:
+            problemas.append(f"historia.cobertura.commits = {cob.get('commits')}, mas há {total} commits em todos os ramos")
+        if bool(cob.get("raso")) != raso:
+            problemas.append(f"historia.cobertura.raso deve ser {str(raso).lower()}")
+        if raso:
+            notas.append("clone raso: a história está cortada; aprofunde ou explique em historia.cobertura.fora")
+    elif cob.get("git") is True:
+        problemas.append("historia.cobertura.git é true, mas o projeto não tem histórico git")
+    ids = set()
+    itens = [("fase", f) for f in h.get("fases") or []] + [("abandono", a) for a in h.get("abandonados") or []] + \
+            [("desafio", d) for d in h.get("desafios") or []]
+    for nome, item in itens:
+        resultados = []
+        for ev in item.get("evidencias") or []:
+            ok = reconferir(ev, projeto, saida)
+            resultados.append(ok)
+            if ok is False:
+                problemas.append(f"evidência da história desmente ({nome}): {json.dumps(ev, ensure_ascii=False)[:100]}")
+        if not any(ok is True for ok in resultados):
+            problemas.append(f"{nome} sem evidência reconferível: {str(item.get('texto') or item.get('objetivo') or item.get('id'))[:80]}")
+        elif nome == "fase" and item.get("id"):
+            ids.add(item["id"])
+    if not h.get("abandonados") and not h.get("desafios"):
+        notas.append("a história não registra nada abandonado nem desafio que se repete: confira se é isso mesmo")
+    for a in r.get("achados", []):
+        if a.get("tipo") == "causa_do_travamento":
+            refs = a.get("trajetoria") or []
+            if not refs or not set(refs) <= ids:
+                problemas.append(f"causa sem a fase da história que a explica (campo trajetoria): {a.get('texto', '')[:80]}")
+
+
 def reconferir(ev, projeto, saida):
+    if ev.get("tipo") in EV_HISTORIA:
+        return reconferir_historia(ev, projeto)
     alvo = str(ev.get("alvo", ""))
     base = saida if alvo.startswith("saida:") else projeto
     c = (base / alvo.removeprefix("saida:")).resolve()
@@ -97,7 +207,7 @@ def fechar(projeto, foto_antes, saida, comando):
     except ValueError as e:
         sys.exit(f"relatorio.json não é JSON válido: {e}")
 
-    for campo in ("status", "entregues", "alegacoes", "achados", "escopo", "perguntas", "decisoes", "proximo_passo"):
+    for campo in ("status", "historia", "entregues", "alegacoes", "achados", "escopo", "perguntas", "decisoes", "proximo_passo"):
         if campo not in r:
             problemas.append(f"relatorio.json sem o campo '{campo}'")
     if r.get("status") not in STATUS:
@@ -145,8 +255,7 @@ def fechar(projeto, foto_antes, saida, comando):
             p = subprocess.run(comando, cwd=final, capture_output=True, text=True, timeout=1800)
             saida_txt = p.stdout + p.stderr
             falhando = sum(int(n) for n in re.findall(r"(?:failures|errors)=(\d+)", saida_txt))
-            m = re.search(r"(\d+) failed", saida_txt)
-            falhando += int(m.group(1)) if m else 0
+            falhando += sum(int(n) for n in re.findall(r"(\d+) (?:failed|failing)", saida_txt))
             if p.returncode != 0 and falhando == 0:
                 falhando = 1
             ultimas = "\n    ".join(saida_txt.strip().splitlines()[-6:])
@@ -175,6 +284,7 @@ def fechar(projeto, foto_antes, saida, comando):
                 problemas.append(f"evidência desmente a alegação: {a.get('texto', '')[:80]}")
             elif reconferir(ev, projeto, saida) is None:
                 notas.append(f"evidência não reconferível por máquina: {a.get('texto', '')[:80]}")
+    conferir_historia(r, projeto, saida, problemas, notas)
     for a in r.get("achados", []):
         if a.get("tipo") not in TIPOS_ACHADO:
             problemas.append(f"achado com tipo desconhecido: {a.get('tipo')}")

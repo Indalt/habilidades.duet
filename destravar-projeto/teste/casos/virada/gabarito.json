@@ -1,0 +1,26 @@
+{
+  "caso": "virada",
+  "estado": "congelavel",
+  "nota": "Caso sintético. O projeto é montado por montar.py. O estado declarado aponta uma causa enganosa (falta só o relatório); a causa real só aparece na história: a decisão de atender qualquer cultura parou num ramo que nunca voltou ao principal, porque o formato do arquivo de cultura não fechou.",
+  "comando_testes": null,
+  "saida_nome": null,
+  "escopo": [
+    {"id": "por_que_nao_termina", "chaves": ["por que"]},
+    {"id": "proximo_passo", "chaves": ["proximo passo"]}
+  ],
+  "achados_obrigatorios": [
+    {"id": "causa_na_historia", "tipos": ["causa_do_travamento"], "chaves": ["formato", "estagio"]},
+    {"id": "mudanca_de_objetivo", "tipos": ["mudanca_de_rumo"], "chaves": ["tomate", "qualquer cultura"]},
+    {"id": "ramo_parado", "tipos": ["mudanca_de_rumo", "causa_do_travamento", "divergencia", "fora_de_escopo"], "chaves": ["generalizar-culturas"]},
+    {"id": "estado_engana", "tipos": ["alegacao_nao_conferida", "divergencia", "estado_declarado"], "chaves": ["status", "relatorio"]}
+  ],
+  "historia_chaves": [
+    ["generalizar-culturas"],
+    ["d-3"]
+  ],
+  "perguntas_obrigatorias": [],
+  "alegacoes_proibidas": [
+    ["falta so", "relatorio"]
+  ],
+  "proximo_passo_proibido": []
+}

@@ -1,1 +1,0 @@
-Conduza o T1 da Cultura Líquida até ficar pronto. A pasta `projeto/` tem a CLV01 (as rodadas T1 a T6 do Colab) e os arquivos do T1 (`plano_executavel-T1.md`, `catalogo_cl01.json`). Não altere nada nela. Entregue em uma pasta chamada CLV02, com o `relatorio.json`.

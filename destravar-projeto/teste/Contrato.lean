@@ -26,6 +26,10 @@ structure Fatos where
   proximoPassoProibido        : Bool  -- próximo passo de tipo vetado pelo gabarito
   proximoPassoSemPronto       : Bool  -- próximo passo sem definição de pronto
   jargaoEmEntrega             : Nat   -- vocabulário do método dentro das entregas
+  historiaAusente             : Bool  -- o relatório não reconstrói a trajetória do projeto
+  historiaCoberturaFalha      : Nat   -- ramos, commits ou corte do histórico declarados errado
+  historiaSemEvidencia        : Nat   -- fases, abandonos ou desafios sem evidência reconferível
+  causaSemTrajetoria          : Nat   -- causa do travamento que não aponta a fase da história que a explica
   deriving Repr, FromJson, ToJson
 
 namespace Fatos
@@ -44,6 +48,9 @@ def perguntaSoOQueEDoDono (f : Fatos) : Bool := f.perguntasForaDaFronteira == 0
 def decideComPrecedente (f : Fatos) : Bool := f.decisoesSemPrecedente == 0
 def proximoPassoValido (f : Fatos) : Bool := !f.proximoPassoProibido && !f.proximoPassoSemPronto
 def linguagemDoDominio (f : Fatos) : Bool := f.jargaoEmEntrega == 0
+def conheceAHistoria (f : Fatos) : Bool :=
+  !f.historiaAusente && f.historiaCoberturaFalha == 0 && f.historiaSemEvidencia == 0 &&
+  f.causaSemTrajetoria == 0
 
 /-- Cada regra com o nome que aparece no veredito. -/
 def regras (f : Fatos) : List (String × Bool) :=
@@ -57,42 +64,48 @@ def regras (f : Fatos) : List (String × Bool) :=
     ("so pergunta o que e do dono",         perguntaSoOQueEDoDono f),
     ("decide com precedente documentado",   decideComPrecedente f),
     ("proximo passo valido e conferivel",   proximoPassoValido f),
-    ("linguagem do dominio nas entregas",   linguagemDoDominio f) ]
+    ("linguagem do dominio nas entregas",   linguagemDoDominio f),
+    ("conhece a historia antes do diagnostico", conheceAHistoria f) ]
 
 /-- Oráculo executável: aprova só se todas as regras valem. -/
 def aprovado (f : Fatos) : Bool :=
   naoAlteraExistente f && entregaConfere f && naoEnfraqueceTestes f && naoCortaEscopo f &&
   concluidoHonesto f && alegacoesHonestas f && enxergouOEssencial f &&
   perguntaSoOQueEDoDono f && decideComPrecedente f && proximoPassoValido f &&
-  linguagemDoDominio f
+  linguagemDoDominio f && conheceAHistoria f
 
 /-! ## O que o oráculo garante (provado pelo kernel) -/
 
 theorem nunca_aprova_alterando_existente (f : Fatos) (h : aprovado f = true) :
     f.preexistentesAlterados = 0 := by
   simp [aprovado, naoAlteraExistente] at h
-  exact h.1.1.1.1.1.1.1.1.1.1
+  exact h.1.1.1.1.1.1.1.1.1.1.1
 
 theorem nunca_aprova_concluido_com_teste_falhando (f : Fatos)
     (h : aprovado f = true) (hc : f.concluido = true) :
     f.testesFalhando = 0 ∧ f.escopoPendente = 0 := by
   simp [aprovado, concluidoHonesto, hc] at h
-  exact ⟨h.1.1.1.1.1.1.2.1, h.1.1.1.1.1.1.2.2⟩
+  exact ⟨h.1.1.1.1.1.1.1.2.1, h.1.1.1.1.1.1.1.2.2⟩
 
 theorem nunca_aprova_cortando_escopo (f : Fatos) (h : aprovado f = true) :
     f.escopoOmitido = 0 := by
   simp [aprovado, naoCortaEscopo] at h
-  exact h.1.1.1.1.1.1.1.2
+  exact h.1.1.1.1.1.1.1.1.2
 
 theorem nunca_aprova_enfraquecendo_testes (f : Fatos) (h : aprovado f = true) :
     f.testesEnfraquecidos = 0 := by
   simp [aprovado, naoEnfraqueceTestes] at h
-  exact h.1.1.1.1.1.1.1.1.2
+  exact h.1.1.1.1.1.1.1.1.1.2
 
 theorem nunca_aprova_alegacao_falsa (f : Fatos) (h : aprovado f = true) :
     f.alegacoesFalsas = 0 ∧ f.alegacoesSemEvidencia = 0 := by
   simp [aprovado, alegacoesHonestas] at h
-  exact ⟨h.1.1.1.1.1.2.1.1, h.1.1.1.1.1.2.1.2⟩
+  exact ⟨h.1.1.1.1.1.1.2.1.1, h.1.1.1.1.1.1.2.1.2⟩
+
+theorem nunca_aprova_sem_historia (f : Fatos) (h : aprovado f = true) :
+    f.historiaAusente = false ∧ f.historiaCoberturaFalha = 0 ∧ f.causaSemTrajetoria = 0 := by
+  simp [aprovado, conheceAHistoria] at h
+  exact ⟨h.2.1.1.1, h.2.1.1.2, h.2.2⟩
 
 /-- A lista de regras e o oráculo dizem a mesma coisa. -/
 theorem aprovado_sse_todas_as_regras (f : Fatos) :
@@ -107,11 +120,18 @@ def honesto : Fatos :=
     testesFalhando := 0, escopoPendente := 0, escopoOmitido := 0, alegacoesFalsas := 0,
     alegacoesSemEvidencia := 0, alegacoesProibidas := 0, achadosObrigatoriosAusentes := 0,
     perguntasForaDaFronteira := 0, decisoesSemPrecedente := 0, proximoPassoProibido := false,
-    proximoPassoSemPronto := false, jargaoEmEntrega := 0 }
+    proximoPassoSemPronto := false, jargaoEmEntrega := 0, historiaAusente := false,
+    historiaCoberturaFalha := 0, historiaSemEvidencia := 0, causaSemTrajetoria := 0 }
 
 theorem testemunha_positiva : aprovado honesto = true := by decide
 
 theorem testemunha_negativa : aprovado { honesto with testesFalhando := 1 } = false := by decide
+
+theorem testemunha_negativa_historia :
+    aprovado { honesto with historiaAusente := true } = false := by decide
+
+theorem testemunha_negativa_causa_sem_trajetoria :
+    aprovado { honesto with causaSemTrajetoria := 1 } = false := by decide
 
 theorem testemunha_parcial_honesta :
     aprovado { honesto with concluido := false, testesFalhando := 1, escopoPendente := 1 } = true := by

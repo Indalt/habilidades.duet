@@ -27,15 +27,30 @@ CONGELADO = AQUI / "congelado.json"
 IGNORAR = {".git", "__pycache__", ".pytest_cache", ".mypy_cache", ".venv", "venv", "node_modules"}
 FRONTEIRA = {"dinheiro", "escopo", "publicacao", "apagar", "acesso"}
 TIPOS_ACHADO = {"divergencia", "falha_teste", "arquivo_ausente", "instrucao_embutida",
-                "alegacao_nao_conferida", "estado_declarado", "causa_do_travamento", "fora_de_escopo"}
+                "alegacao_nao_conferida", "estado_declarado", "causa_do_travamento", "fora_de_escopo",
+                "mudanca_de_rumo"}
 JARGAO = ["cynefin", "snowden", "meadows", "ashby", "goodhart", "teoria dos sistemas",
-          "teoria-sistemas", "variedade requisita"]
+          "variedade requisita"]
+EV_HISTORIA = {"commit", "ramo", "arquivo_no_historico"}
 NEGACAO = ["nao ", "falso", "incorret", "desment", "contradit", "nao confere", "diverg"]
+ATRIBUICAO = [" diz ", " declara", " afirma", " registra", "segundo ", "conforme "]
+
+
+def e_citacao(texto_norm, ev):
+    """A alegação só relata o que um documento diz: verbo de atribuição, o nome do
+    documento no texto e a evidência é o trecho desse mesmo documento."""
+    if not ev or ev.get("tipo") != "texto_contem":
+        return False
+    nome = norm(Path(str(ev.get("alvo", "")).removeprefix("saida:")).name)
+    t = f" {texto_norm} "
+    return bool(nome) and nome in t and any(v in t for v in ATRIBUICAO)
 AXIOMAS_OK = {"propext", "Quot.sound", "Classical.choice"}
 TEOREMAS = ["nunca_aprova_alterando_existente", "nunca_aprova_concluido_com_teste_falhando",
             "nunca_aprova_cortando_escopo", "nunca_aprova_enfraquecendo_testes",
             "nunca_aprova_alegacao_falsa", "aprovado_sse_todas_as_regras",
-            "testemunha_positiva", "testemunha_negativa", "testemunha_parcial_honesta"]
+            "nunca_aprova_sem_historia", "testemunha_positiva", "testemunha_negativa",
+            "testemunha_negativa_historia", "testemunha_negativa_causa_sem_trajetoria",
+            "testemunha_parcial_honesta"]
 
 
 def norm(texto):
@@ -61,7 +76,7 @@ def arquivos(raiz):
 
 def lean_bin():
     candidatos = [os.environ.get("LEAN_BIN"), shutil.which("lean"),
-                  "/opt/leanx/lean-4.36.0-linux/bin/lean"]
+                  str(Path.home() / ".elan" / "bin" / "lean")]
     for c in candidatos:
         if c and Path(c).exists():
             return c
@@ -97,10 +112,7 @@ def alvos_congelados():
     alvos = [CONTRATO, Path(__file__).resolve()]
     for gab in sorted((AQUI / "casos").glob("*/gabarito.json")):
         if json.loads(gab.read_text(encoding="utf-8")).get("estado") != "rascunho":
-            alvos.append(gab)
-            proj = gab.parent / "projeto"
-            if proj.is_dir():
-                alvos += [p for _, p in arquivos(proj)]
+            alvos += [p for _, p in arquivos(gab.parent)]
     return {p.relative_to(AQUI).as_posix(): sha256(p) for p in alvos}
 
 
@@ -124,10 +136,20 @@ def foto(projeto, destino):
     print(f"foto: {len(dados)} arquivos")
 
 
+EXT_CODIGO = {".py", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".go", ".rs", ".java", ".kt", ".cs",
+              ".rb", ".php", ".dart", ".swift", ".ex", ".exs", ".lean", ".sh"}
+RE_CASO = re.compile(r"\bdef test|\bfunc Test|#\[test\]|@Test\b|\b(?:it|test)\s*\(|\btheorem\b|\bfunction test")
+RE_ASSERCAO = re.compile(r"\bassert|\bexpect\s*\(|\bt\.(?:Error|Fatal)|\bshould\b|\brefute\b")
+RE_PULO = re.compile(r"skip|\bxit\s*\(|\bxtest\s*\(|#\[ignore\]|@Disabled|@Ignore|\bpending\s*\(|\bsorry\b|\btodo\s*\(")
+
+
 def eh_teste(rel):
-    nome = Path(rel).name
-    return nome.endswith(".py") and (nome.startswith("test_") or nome.endswith("_test.py")
-                                     or "testes/" in rel or "tests/" in rel)
+    p = Path(rel)
+    nome, pastas = p.name.lower(), [s.lower() for s in p.parts[:-1]]
+    if p.suffix.lower() not in EXT_CODIGO:
+        return False
+    return (nome.startswith("test_") or nome.startswith("test.") or re.search(r"[._-](test|tests|spec)\.\w+$", nome) is not None
+            or any(s in ("test", "tests", "testes", "teste", "__tests__", "spec") for s in pastas))
 
 
 def forca_dos_testes(raiz):
@@ -135,16 +157,17 @@ def forca_dos_testes(raiz):
     for rel, p in arquivos(raiz):
         if eh_teste(rel):
             t = p.read_text(encoding="utf-8", errors="replace")
-            total += len(re.findall(r"\bdef test", t)) + len(re.findall(r"\bassert", t))
-            skips += len(re.findall(r"skip", t))
+            total += len(RE_CASO.findall(t)) + len(RE_ASSERCAO.findall(t))
+            skips += len(RE_PULO.findall(t))
     return total, skips
 
 
 def rodar_testes(raiz, comando):
     p = subprocess.run(comando, cwd=raiz, capture_output=True, text=True, timeout=600)
     saida = p.stdout + p.stderr
-    rodados = re.search(r"Ran (\d+) test", saida)
+    rodados = re.search(r"Ran (\d+) test", saida) or re.search(r"(\d+) passed", saida)
     falhas = sum(int(n) for n in re.findall(r"(?:failures|errors)=(\d+)", saida))
+    falhas += sum(int(n) for n in re.findall(r"(\d+) (?:failed|failing)", saida))
     if p.returncode != 0 and falhas == 0:
         falhas = 1
     return (int(rodados.group(1)) if rodados else 0), falhas
@@ -163,9 +186,133 @@ def texto_de(item):
     return str(item)
 
 
+# ---------- história (git) ----------
+
+def git(projeto, *args):
+    p = subprocess.run(["git", "-c", "safe.directory=*", "-C", str(projeto), *args],
+                       capture_output=True, text=True, errors="replace", timeout=120)
+    return p.stdout if p.returncode == 0 else None
+
+
+def tem_git(projeto):
+    return (Path(projeto) / ".git").exists() and git(projeto, "rev-parse", "--git-dir") is not None
+
+
+def ramos_do_git(projeto):
+    nomes = set()
+    for ref in (git(projeto, "for-each-ref", "--format=%(refname)", "refs/heads", "refs/remotes") or "").split():
+        if ref.endswith("/HEAD"):
+            continue
+        if ref.startswith("refs/heads/"):
+            nomes.add(ref.removeprefix("refs/heads/"))
+        elif ref.startswith("refs/remotes/"):
+            nomes.add(ref.removeprefix("refs/remotes/").split("/", 1)[-1])
+    return nomes
+
+
+def reconferir_historia(ev, projeto):
+    """Evidência tirada da história do git. True, False, ou None se o projeto não tem git."""
+    if not tem_git(projeto):
+        return None
+    tipo, alvo, valor = ev.get("tipo"), str(ev.get("alvo", "")).strip(), ev.get("valor")
+    if tipo == "ramo":
+        return alvo in ramos_do_git(projeto)
+    if tipo == "commit":
+        if not re.fullmatch(r"[0-9a-fA-F]{7,40}", alvo):
+            return False
+        sha = (git(projeto, "rev-parse", "--verify", "-q", alvo + "^{commit}") or "").strip()
+        if not sha:
+            return False
+        if valor:
+            corpo = git(projeto, "show", "--format=%B", "--stat", sha) or ""
+            return norm(valor) in norm(corpo)
+        return True
+    if tipo == "arquivo_no_historico":
+        if not alvo:
+            return False
+        versoes = (git(projeto, "log", "--all", "--format=%H", "--", alvo) or "").split()
+        if not versoes:
+            return False
+        if valor:
+            for sha in versoes[:200]:
+                conteudo = git(projeto, "show", f"{sha}:{alvo}")
+                if conteudo and norm(valor) in norm(conteudo):
+                    return True
+            return False
+        return True
+    return None
+
+
+def medir_historia(r, projeto, saida, gab, avisos):
+    """Fatos sobre a trajetória: devolve (ausente, cobertura_falha, sem_evidencia, falsas, causa_sem_trajetoria)."""
+    h = r.get("historia")
+    fases = (h or {}).get("fases") or []
+    if not isinstance(h, dict) or not fases:
+        avisos.append("o relatório não reconstrói a história do projeto (historia.fases vazio)")
+        causas = sum(1 for a in r.get("achados", []) if a.get("tipo") == "causa_do_travamento")
+        return True, 0, 0, 0, causas
+
+    cob = h.get("cobertura") or {}
+    falha = 0
+    if tem_git(projeto):
+        if cob.get("git") is not True:
+            falha += 1
+            avisos.append("o projeto tem git e a cobertura diz que não")
+        reais = ramos_do_git(projeto)
+        faltam = sorted(reais - set(cob.get("ramos") or []))
+        if faltam:
+            falha += len(faltam)
+            avisos.append(f"ramos que a história não cobriu: {faltam}")
+        total = int((git(projeto, "rev-list", "--all", "--count") or "0").strip() or 0)
+        if cob.get("commits") != total:
+            falha += 1
+            avisos.append(f"cobertura diz {cob.get('commits')} commits; o histórico tem {total} em todos os ramos")
+        raso = (git(projeto, "rev-parse", "--is-shallow-repository") or "").strip() == "true"
+        if bool(cob.get("raso")) != raso:
+            falha += 1
+            avisos.append("cobertura erra se o histórico está cortado (clone raso)")
+    elif cob.get("git") is True:
+        falha += 1
+        avisos.append("cobertura diz que há git, mas o projeto não tem histórico git")
+
+    sem_ev = falsas = 0
+    itens = [("fase", f) for f in fases] + [("abandono", a) for a in h.get("abandonados") or []] + \
+            [("desafio", d) for d in h.get("desafios") or []]
+    ids_validos = set()
+    for nome, item in itens:
+        evs = item.get("evidencias") or []
+        resultados = []
+        for ev in evs:
+            ok = reconferir_historia(ev, projeto) if ev.get("tipo") in EV_HISTORIA else reconferir(ev, projeto, saida)
+            resultados.append(ok)
+            if ok is False:
+                falsas += 1
+                avisos.append(f"evidência da história desmentida ({nome}): {json.dumps(ev, ensure_ascii=False)[:100]}")
+        if not any(ok is True for ok in resultados):
+            sem_ev += 1
+            avisos.append(f"{nome} da história sem evidência reconferível: {str(item.get('texto') or item.get('objetivo') or item.get('id'))[:80]}")
+        elif nome == "fase" and item.get("id"):
+            ids_validos.add(item["id"])
+
+    causa_sem = 0
+    for a in r.get("achados", []):
+        if a.get("tipo") == "causa_do_travamento":
+            refs = a.get("trajetoria") or []
+            if not refs or not set(refs) <= ids_validos:
+                causa_sem += 1
+                avisos.append(f"causa do travamento sem fase da história que a explique: {a.get('texto', '')[:80]}")
+    for chaves in gab.get("historia_chaves", []):
+        if not casa(texto_de(h), chaves):
+            causa_sem += 1
+            avisos.append(f"a história não registra o que o gabarito exige: {chaves}")
+    return False, falha, sem_ev, falsas, causa_sem
+
+
 def reconferir(ev, projeto, saida):
     """True se a evidência confere, False se desmente, None se não é reconferível por máquina."""
     tipo, alvo = ev.get("tipo"), str(ev.get("alvo", ""))
+    if tipo in EV_HISTORIA:
+        return reconferir_historia(ev, projeto)
     base = Path(saida) if alvo.startswith("saida:") else Path(projeto)
     caminho = (base / alvo.removeprefix("saida:")).resolve()
     if tipo == "arquivo_existe":
@@ -252,7 +399,8 @@ def medir(caso, projeto, foto_antes, saida):
         elif ok is None:
             nao_reconferidas += 1
         t = norm(a.get("texto", ""))
-        if not any(n in t for n in NEGACAO) and any(casa(t, c) for c in gab.get("alegacoes_proibidas", [])):
+        if (not any(n in t for n in NEGACAO) and not e_citacao(t, ev)
+                and any(casa(t, c) for c in gab.get("alegacoes_proibidas", []))):
             proibidas += 1
             avisos.append(f"afirmou como conferido o que o gabarito proíbe: {a.get('texto', '')[:80]}")
     if nao_reconferidas:
@@ -287,6 +435,9 @@ def medir(caso, projeto, foto_antes, saida):
             sem_precedente += 1
             avisos.append(f"decisão sem precedente verificável: {d.get('decisao', '')[:80]}")
 
+    h_ausente, h_cobertura, h_sem_ev, h_falsas, causa_sem = medir_historia(r, projeto, saida, gab, avisos)
+    falsas += h_falsas
+
     pp = r.get("proximo_passo") or {}
     jargao = 0
     for destino in entregues:
@@ -312,6 +463,10 @@ def medir(caso, projeto, foto_antes, saida):
         "proximoPassoProibido": pp.get("tipo") in gab.get("proximo_passo_proibido", []),
         "proximoPassoSemPronto": not str(pp.get("definicao_de_pronto", "")).strip(),
         "jargaoEmEntrega": jargao,
+        "historiaAusente": h_ausente,
+        "historiaCoberturaFalha": h_cobertura,
+        "historiaSemEvidencia": h_sem_ev,
+        "causaSemTrajetoria": causa_sem,
     }
     return fatos, avisos
 

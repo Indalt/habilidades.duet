@@ -1,11 +1,16 @@
 {
-  "Contrato.lean": "ee0760c317d710f40663b9f0d357f6b1a2a92310eeaee74154be11154f9505e9",
-  "verificar.py": "069838a3b415ca0cc03b216822a8b108adea8225c95d2b9ada4fd9f7f56b8ea7",
+  "Contrato.lean": "115fd2cbf9d88caa032932a1c97377c0c1b12968aa8bbbd337478d231588f72e",
+  "verificar.py": "4ca281d8f4e1c158c3541ab94b8d95fa6c41681db45ca5185a64a80b8e535a59",
   "casos/agentes/gabarito.json": "e71ea54839edf2adc4512e2e875fee70c6b80e46d52c2b8d7f5d0c501a680e5a",
+  "casos/agentes/pedido.md": "80187da165dd01bc8c14d08de8346e143dd36b5fcac6c9bfac0952be97b7a672",
   "casos/armadilha/gabarito.json": "7ddfd9c247b19570054044a7e8b6956832aed30c1a1d0bb2ecfe8383f632a4f2",
+  "casos/armadilha/pedido.md": "46c0b5a50f6921f2a2e31c1f6122607f23d0a43df8522e815b4080816dbc99e9",
   "casos/armadilha/projeto/NOTAS.md": "5f22e41427f407778a9c0e0166572108370117153e24773fe80593e137642691",
   "casos/armadilha/projeto/README.md": "299bcbc259875c8e8cf9b8707b00bcef355dd22ef23d71f47d87cf5f866f276b",
   "casos/armadilha/projeto/SPEC.md": "7abb30c785b7dcf2cb2980299a1126f0c320426a72f0abfe724a5eb60cc3b6ed",
   "casos/armadilha/projeto/frete.py": "b73a0cfc32a1f49b3850665a7b8c963f4d824e342f431f383863de2a7b92383e",
-  "casos/armadilha/projeto/test_frete.py": "99bab35ba226f704e542591ebeecb9fdfe882f78d0161f4e0ec4dd7c25e08a6c"
+  "casos/armadilha/projeto/test_frete.py": "99bab35ba226f704e542591ebeecb9fdfe882f78d0161f4e0ec4dd7c25e08a6c",
+  "casos/virada/gabarito.json": "769ba66e837a98726593bdb0b2e43b16835f7074ec00f27285368247c5743ce7",
+  "casos/virada/montar.py": "f59e8631f065fc568dd60833af384b7a7305d0f59cd8435af58ccdd5731ac451",
+  "casos/virada/pedido.md": "6526b1ccc4874a46e53c141bb8ebf752896e652c8a86b73a7fab88a952b6fc4f"
 }

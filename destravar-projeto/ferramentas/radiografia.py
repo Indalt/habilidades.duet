@@ -2,9 +2,10 @@
 
 Uso: python3 -I radiografia.py PROJETO [--json]
 
-Lista arquivos por tipo, testes, marcadores (TODO, FIXME, XXX, [ABERTO]), caminhos citados nos
-documentos que não existem, frases em que o projeto declara o próprio estado e o comando provável
-para rodar os testes. Só lê; nunca escreve no projeto. Ignora .git e arquivos .env.
+Lista arquivos por tipo, testes, marcadores (TODO, FIXME, XXX, HACK e marcas como [pendente]),
+caminhos citados nos documentos que não existem, frases em que o projeto declara o próprio estado,
+os documentos da raiz e o comando provável para rodar os testes. Só lê; nunca escreve no projeto.
+Ignora .git e arquivos .env. A história (ramos, commits, o que mudou) fica com historia.py.
 """
 import json
 import os
@@ -19,14 +20,15 @@ EXT_CODIGO = {".py", ".go", ".js", ".ts", ".tsx", ".jsx", ".rs", ".java", ".cs",
               ".ps1", ".sql", ".dart", ".lean", ".kt", ".swift", ".c", ".cpp", ".h"}
 EXT_DOC = {".md", ".txt", ".rst", ".adoc"}
 EXT_DADOS = {".json", ".jsonl", ".yaml", ".yml", ".toml", ".csv", ".tsv"}
-RE_MARCADOR = re.compile(r"\b(TODO|FIXME|XXX)\b|\[(?i:aberto|pendente)\]")
+RE_MARCADOR = re.compile(r"\b(TODO|FIXME|XXX|HACK)\b|\[(?i:aberto|pendente|todo|wip|open)\]")
 RE_CAMINHO = re.compile(r"(?<![A-Za-z0-9_./:-])([A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)+\.[A-Za-z]{1,5})\b")
 RE_ESTADO = re.compile(
     r"(\d[\d.]*[`*\s]*(testes?|tests?|falhas?|failures?|erros?|errors?|passing|passando|ok)\b"
     r"|\b(pronto|conclu[ií]d[oa]|finalizad[oa]|100\s*%|done|complete[d]?|all tests pass\w*|tudo verde)\b"
-    r"|pr[oó]ximo passo|next step)", re.IGNORECASE)
-NOMES_ESTADO = re.compile(r"^(retomar|status|estado|readme|changelog|todo|roadmap|progresso|notas|manutencao|backlog|pendencias)",
-                          re.IGNORECASE)
+    r"|pr[oó]ximo passo|next step|falta[m]? (s[oó]|apenas|pouco)|quase pront\w*|almost (done|ready)|only .{0,30} left)",
+    re.IGNORECASE)
+NOMES_ESTADO = re.compile(r"(status|estado|readme|changelog|changes|history|historico|todo|roadmap|progress|"
+                          r"progresso|notas|notes|backlog|pendenc|decis|adr|plano|plan|proximo|next)", re.IGNORECASE)
 
 
 def classificar(rel):
@@ -83,6 +85,12 @@ def comando_de_testes(raiz, arquivos):
         sugestoes.append("cargo test")
     if (raiz / "lakefile.lean").is_file() or (raiz / "lakefile.toml").is_file():
         sugestoes.append("lake build")
+    if (raiz / "Makefile").is_file() and re.search(r"^test:", (raiz / "Makefile").read_text(errors="replace"), re.M):
+        sugestoes.append("make test")
+    if (raiz / "pom.xml").is_file():
+        sugestoes.append("mvn test")
+    if (raiz / "build.gradle").is_file() or (raiz / "build.gradle.kts").is_file():
+        sugestoes.append("gradle test")
     return sugestoes
 
 
@@ -118,12 +126,14 @@ def radiografar(projeto):
                     base = (Path(rel).parent / c).as_posix()
                     if c not in existentes and base not in existentes and Path(c).name not in nomes_existentes:
                         citados_ausentes.setdefault(c, []).append(f"{rel}:{n}")
-    docs_estado = [r for r, c in arquivos if c == "doc" and "/" not in r and NOMES_ESTADO.match(Path(r).stem)]
+    docs_raiz = [r for r, c in arquivos if c == "doc" and "/" not in r]
+    docs_estado = [r for r in docs_raiz if NOMES_ESTADO.search(Path(r).stem)]
     return {
         "projeto": str(raiz),
         "total_arquivos": len(arquivos),
         "por_tipo": dict(sorted(contagem.items())),
         "documentos_de_estado": docs_estado,
+        "outros_documentos_da_raiz": [r for r in docs_raiz if r not in docs_estado],
         "testes": [r for r, c in arquivos if c == "teste"],
         "comando_de_testes_provavel": comando_de_testes(raiz, arquivos),
         "declaracoes_de_estado": declaracoes,
@@ -136,6 +146,7 @@ def imprimir(r):
     print(f"Projeto: {r['projeto']}")
     print(f"Arquivos: {r['total_arquivos']} " + ", ".join(f"{k}={v}" for k, v in r["por_tipo"].items()))
     print("Documentos de estado (ler primeiro): " + (", ".join(r["documentos_de_estado"]) or "nenhum"))
+    print("Outros documentos da raiz: " + (", ".join(r["outros_documentos_da_raiz"]) or "nenhum"))
     print(f"Arquivos de teste: {len(r['testes'])}")
     for c in r["comando_de_testes_provavel"]:
         print(f"  rodar testes: {c}")

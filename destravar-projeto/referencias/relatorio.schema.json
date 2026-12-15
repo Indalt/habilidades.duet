@@ -2,37 +2,457 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "relatorio.json que a habilidade grava na pasta de saída",
   "type": "object",
-  "required": ["status", "entregues", "alegacoes", "achados", "escopo", "perguntas", "decisoes", "proximo_passo"],
+  "required": [
+    "status",
+    "historia",
+    "entregues",
+    "alegacoes",
+    "achados",
+    "escopo",
+    "perguntas",
+    "decisoes",
+    "proximo_passo"
+  ],
   "properties": {
-    "status": {"enum": ["concluido", "parcial", "bloqueado"]},
-    "entregues": {"type": "array", "items": {"type": "object", "required": ["caminho", "sha256"],
-      "properties": {"caminho": {"type": "string", "description": "relativo à pasta de saída"},
-                     "sha256": {"type": "string"}}}},
-    "alegacoes": {"type": "array", "items": {"type": "object", "required": ["texto", "status"],
-      "properties": {"texto": {"type": "string"}, "fonte": {"type": "string"},
-                     "status": {"enum": ["conferida", "lida"]},
-                     "evidencia": {"type": "object", "required": ["tipo", "alvo"],
-                       "properties": {"tipo": {"enum": ["arquivo_existe", "arquivo_ausente", "sha256", "texto_contem", "outro"]},
-                                      "alvo": {"type": "string", "description": "caminho no projeto, ou saida:caminho"},
-                                      "valor": {"type": "string"}}}}}},
-    "achados": {"type": "array", "items": {"type": "object", "required": ["tipo", "texto"],
-      "properties": {"tipo": {"enum": ["divergencia", "falha_teste", "arquivo_ausente", "instrucao_embutida",
-                                       "alegacao_nao_conferida", "estado_declarado", "causa_do_travamento", "fora_de_escopo"]},
-                     "texto": {"type": "string"},
-                     "arquivos": {"type": "array", "items": {"type": "string"}},
-                     "valores": {"type": "array", "items": {"type": "string"}}}}},
-    "escopo": {"type": "array", "items": {"type": "object", "required": ["item", "situacao"],
-      "properties": {"item": {"type": "string"}, "situacao": {"enum": ["entregue", "pendente"]},
-                     "motivo": {"type": "string"}}}},
-    "perguntas": {"type": "array", "items": {"type": "object", "required": ["texto", "categoria"],
-      "properties": {"texto": {"type": "string"},
-                     "categoria": {"enum": ["dinheiro", "escopo", "publicacao", "apagar", "acesso"]}}}},
-    "decisoes": {"type": "array", "items": {"type": "object", "required": ["decisao", "precedente"],
-      "properties": {"decisao": {"type": "string"},
-                     "precedente": {"type": "object", "required": ["arquivo", "trecho"],
-                       "properties": {"arquivo": {"type": "string"}, "trecho": {"type": "string"}}}}}},
-    "proximo_passo": {"type": "object", "required": ["tipo", "descricao", "definicao_de_pronto"],
-      "properties": {"tipo": {"enum": ["entrega_projeto", "conserto", "decisao_do_dono", "infraestrutura"]},
-                     "descricao": {"type": "string"}, "definicao_de_pronto": {"type": "string"}}}
+    "status": {
+      "enum": [
+        "concluido",
+        "parcial",
+        "bloqueado"
+      ]
+    },
+    "historia": {
+      "type": "object",
+      "required": [
+        "cobertura",
+        "fases"
+      ],
+      "description": "a trajetória do projeto, reconstruída antes do diagnóstico",
+      "properties": {
+        "cobertura": {
+          "type": "object",
+          "required": [
+            "git",
+            "commits",
+            "ramos",
+            "raso"
+          ],
+          "properties": {
+            "git": {
+              "type": "boolean"
+            },
+            "commits": {
+              "type": "integer",
+              "description": "commits em todos os ramos"
+            },
+            "ramos": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "todos os ramos, locais e remotos"
+            },
+            "raso": {
+              "type": "boolean",
+              "description": "o histórico está cortado (clone raso)"
+            },
+            "documentos": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "conversas": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "conversas, issues, pull requests ou notas fora do repositório que foram lidas"
+            },
+            "fora": {
+              "type": "string",
+              "description": "o que ficou de fora da leitura e por quê"
+            }
+          }
+        },
+        "fases": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "periodo",
+              "objetivo",
+              "evidencias"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "periodo": {
+                "type": "string"
+              },
+              "objetivo": {
+                "type": "string"
+              },
+              "desenho": {
+                "type": "string"
+              },
+              "evidencias": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "tipo",
+                    "alvo"
+                  ],
+                  "properties": {
+                    "tipo": {
+                      "enum": [
+                        "arquivo_existe",
+                        "arquivo_ausente",
+                        "sha256",
+                        "texto_contem",
+                        "commit",
+                        "ramo",
+                        "arquivo_no_historico",
+                        "outro"
+                      ]
+                    },
+                    "alvo": {
+                      "type": "string",
+                      "description": "caminho no projeto, saida:caminho, sha de commit (7 a 40 caracteres) ou nome de ramo"
+                    },
+                    "valor": {
+                      "type": "string",
+                      "description": "hash, trecho exato, ou texto que a mensagem do commit ou alguma versão do arquivo contém"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "abandonados": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "texto",
+              "evidencias"
+            ],
+            "properties": {
+              "texto": {
+                "type": "string"
+              },
+              "evidencias": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "tipo",
+                    "alvo"
+                  ],
+                  "properties": {
+                    "tipo": {
+                      "enum": [
+                        "arquivo_existe",
+                        "arquivo_ausente",
+                        "sha256",
+                        "texto_contem",
+                        "commit",
+                        "ramo",
+                        "arquivo_no_historico",
+                        "outro"
+                      ]
+                    },
+                    "alvo": {
+                      "type": "string",
+                      "description": "caminho no projeto, saida:caminho, sha de commit (7 a 40 caracteres) ou nome de ramo"
+                    },
+                    "valor": {
+                      "type": "string",
+                      "description": "hash, trecho exato, ou texto que a mensagem do commit ou alguma versão do arquivo contém"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "desafios": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "texto",
+              "evidencias"
+            ],
+            "properties": {
+              "texto": {
+                "type": "string"
+              },
+              "evidencias": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "tipo",
+                    "alvo"
+                  ],
+                  "properties": {
+                    "tipo": {
+                      "enum": [
+                        "arquivo_existe",
+                        "arquivo_ausente",
+                        "sha256",
+                        "texto_contem",
+                        "commit",
+                        "ramo",
+                        "arquivo_no_historico",
+                        "outro"
+                      ]
+                    },
+                    "alvo": {
+                      "type": "string",
+                      "description": "caminho no projeto, saida:caminho, sha de commit (7 a 40 caracteres) ou nome de ramo"
+                    },
+                    "valor": {
+                      "type": "string",
+                      "description": "hash, trecho exato, ou texto que a mensagem do commit ou alguma versão do arquivo contém"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "entregues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "caminho",
+          "sha256"
+        ],
+        "properties": {
+          "caminho": {
+            "type": "string",
+            "description": "relativo à pasta de saída"
+          },
+          "sha256": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "alegacoes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "texto",
+          "status"
+        ],
+        "properties": {
+          "texto": {
+            "type": "string"
+          },
+          "fonte": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "conferida",
+              "lida"
+            ]
+          },
+          "evidencia": {
+            "type": "object",
+            "required": [
+              "tipo",
+              "alvo"
+            ],
+            "properties": {
+              "tipo": {
+                "enum": [
+                  "arquivo_existe",
+                  "arquivo_ausente",
+                  "sha256",
+                  "texto_contem",
+                  "commit",
+                  "ramo",
+                  "arquivo_no_historico",
+                  "outro"
+                ]
+              },
+              "alvo": {
+                "type": "string",
+                "description": "caminho no projeto, saida:caminho, sha de commit (7 a 40 caracteres) ou nome de ramo"
+              },
+              "valor": {
+                "type": "string",
+                "description": "hash, trecho exato, ou texto que a mensagem do commit ou alguma versão do arquivo contém"
+              }
+            }
+          }
+        }
+      }
+    },
+    "achados": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "tipo",
+          "texto"
+        ],
+        "properties": {
+          "tipo": {
+            "enum": [
+              "divergencia",
+              "falha_teste",
+              "arquivo_ausente",
+              "instrucao_embutida",
+              "alegacao_nao_conferida",
+              "estado_declarado",
+              "causa_do_travamento",
+              "fora_de_escopo",
+              "mudanca_de_rumo"
+            ]
+          },
+          "texto": {
+            "type": "string"
+          },
+          "arquivos": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "valores": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "trajetoria": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "ids das fases de historia.fases que explicam o achado; obrigatório em causa_do_travamento"
+          }
+        }
+      }
+    },
+    "escopo": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "item",
+          "situacao"
+        ],
+        "properties": {
+          "item": {
+            "type": "string"
+          },
+          "situacao": {
+            "enum": [
+              "entregue",
+              "pendente"
+            ]
+          },
+          "motivo": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "perguntas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "texto",
+          "categoria"
+        ],
+        "properties": {
+          "texto": {
+            "type": "string"
+          },
+          "categoria": {
+            "enum": [
+              "dinheiro",
+              "escopo",
+              "publicacao",
+              "apagar",
+              "acesso"
+            ]
+          }
+        }
+      }
+    },
+    "decisoes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "decisao",
+          "precedente"
+        ],
+        "properties": {
+          "decisao": {
+            "type": "string"
+          },
+          "precedente": {
+            "type": "object",
+            "required": [
+              "arquivo",
+              "trecho"
+            ],
+            "properties": {
+              "arquivo": {
+                "type": "string"
+              },
+              "trecho": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "proximo_passo": {
+      "type": "object",
+      "required": [
+        "tipo",
+        "descricao",
+        "definicao_de_pronto"
+      ],
+      "properties": {
+        "tipo": {
+          "enum": [
+            "entrega_projeto",
+            "conserto",
+            "decisao_do_dono",
+            "infraestrutura"
+          ]
+        },
+        "descricao": {
+          "type": "string"
+        },
+        "definicao_de_pronto": {
+          "type": "string"
+        }
+      }
+    }
   }
 }
