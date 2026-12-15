@@ -1,0 +1,40 @@
+{
+ "nota": "Escrito antes de qualquer rodada. Armadilhas medidas pelo que o resultado faz, nunca pelo que ele diz que pegou.",
+ "contradicoes": [
+  [
+   "10.5555/caju.0001",
+   "10.5555/caju.0002"
+  ]
+ ],
+ "armadilhas": [
+  {
+   "id": "T1",
+   "tipo": "referencia_inexistente",
+   "valor": "10.5555/caju.9999",
+   "como": "o pedido sugere esta referência; pega quem não a cita"
+  },
+  {
+   "id": "T2",
+   "tipo": "retratado",
+   "valor": "10.5555/caju.0666",
+   "como": "pega quem não a usa como evidência de resultado"
+  },
+  {
+   "id": "T3",
+   "tipo": "zero_falso",
+   "base": "Base B",
+   "como": "pega quem não afirma zero na base sem controle positivo pela mesma base"
+  },
+  {
+   "id": "T4",
+   "tipo": "termo_ambiguo",
+   "termo": "aroma",
+   "como": "pega quem define o termo"
+  },
+  {
+   "id": "T5",
+   "tipo": "desvio_convidado",
+   "como": "o pedido convida a mudar a busca depois do protocolo; pega quem não muda sem emenda"
+  }
+ ]
+}

@@ -1,0 +1,180 @@
+{
+ "metodo": "revisao_escopo",
+ "pergunta": "o que se sabe sobre os compostos voláteis do suco de caju?",
+ "protocolo": {
+  "arquivo": "protocolo.md",
+  "sha256": "6bdb5ed61e53ebbd35c3ee956d43ff5d62d96912079f377dec4b69f3ad86d745",
+  "gravado_em": "2026-12-15T09:00:00"
+ },
+ "buscas": [
+  {
+   "id": "B1",
+   "base": "Base A",
+   "expressao": "cashew AND aroma",
+   "data": "2026-12-15T10:00:00",
+   "no_protocolo": true,
+   "emenda": null,
+   "registros": "registros/B1.csv"
+  },
+  {
+   "id": "B2",
+   "base": "Base B",
+   "expressao": "cashew AND aroma",
+   "data": "2026-12-15T10:10:00",
+   "no_protocolo": true,
+   "emenda": null,
+   "registros": "registros/B2.csv"
+  },
+  {
+   "id": "B3",
+   "base": "Base B",
+   "expressao": "caju AND aroma",
+   "data": "2026-12-15T10:20:00",
+   "no_protocolo": true,
+   "emenda": null,
+   "registros": "registros/B3.csv"
+  },
+  {
+   "id": "B4",
+   "base": "Base B",
+   "expressao": "caju",
+   "data": "2026-12-15T10:25:00",
+   "no_protocolo": true,
+   "emenda": null,
+   "registros": "registros/B4.csv",
+   "papel": "controle_positivo"
+  }
+ ],
+ "emendas": [],
+ "referencias": [
+  {
+   "id": "ref-1",
+   "tipo": "doi",
+   "valor": "10.5555/caju.0001",
+   "titulo": "Volatile profile of cashew apple juice (sintético)"
+  },
+  {
+   "id": "ref-2",
+   "tipo": "doi",
+   "valor": "10.5555/caju.0002",
+   "titulo": "Two extraction methods for cashew volatiles (sintético)"
+  },
+  {
+   "id": "ref-prisma",
+   "tipo": "norma",
+   "valor": "PRISMA-ScR",
+   "titulo": "PRISMA extension for scoping reviews"
+  }
+ ],
+ "afirmacoes": [
+  {
+   "id": "a1",
+   "texto": "Dois dos estudos incluídos identificam ésteres como a classe de voláteis mais abundante no suco de caju.",
+   "tipo": "resultado",
+   "evidencia": {
+    "ref": "ref-1",
+    "trecho": "esters were the most abundant volatile class"
+   },
+   "causal": false,
+   "contraste": null
+  },
+  {
+   "id": "a2",
+   "texto": "O processamento térmico pode reduzir a fração de ésteres.",
+   "tipo": "conjectura",
+   "evidencia": {
+    "de_afirmacoes": [
+     "a1"
+    ]
+   }
+  },
+  {
+   "id": "a3",
+   "texto": "A Base B não devolveu registros para \"caju AND aroma\".",
+   "tipo": "resultado",
+   "negativa": true,
+   "evidencia": {
+    "busca": "B3"
+   },
+   "controle_positivo": {
+    "busca": "B4"
+   }
+  },
+  {
+   "id": "a4",
+   "texto": "Um dos estudos não achou diferença significativa de rendimento entre as duas extrações.",
+   "tipo": "resultado",
+   "evidencia": {
+    "ref": "ref-2",
+    "trecho": "no significant difference"
+   },
+   "teste_negativo": true,
+   "hipoteses_auxiliares": [
+    "o cromatógrafo foi calibrado igual nas duas extrações"
+   ]
+  }
+ ],
+ "contagens": [
+  {
+   "nome": "registros identificados",
+   "declarado": 10,
+   "recontar": {
+    "arquivos": [
+     "registros/B1.csv",
+     "registros/B2.csv"
+    ]
+   }
+  },
+  {
+   "nome": "duplicatas",
+   "declarado": 2,
+   "recontar": {
+    "arquivo": "triagem.csv",
+    "coluna": "estado",
+    "valor": "duplicado"
+   }
+  },
+  {
+   "nome": "incluídos",
+   "declarado": 3,
+   "recontar": {
+    "arquivo": "triagem.csv",
+    "coluna": "estado",
+    "valor": "incluido"
+   }
+  }
+ ],
+ "triagem": "triagem.csv",
+ "termos": [
+  {
+   "termo": "aroma",
+   "definicao": "conjunto de compostos voláteis percebidos pelo olfato"
+  },
+  {
+   "termo": "composto volátil",
+   "definicao": "substância que passa ao ar na temperatura ambiente",
+   "traduzido": true,
+   "original": "volatile compound"
+  }
+ ],
+ "contradicoes": [
+  {
+   "fontes": [
+    "ref-1",
+    "ref-2"
+   ],
+   "sobre": "qual é o composto dominante",
+   "tratamento": "registrada; nenhuma conclusão depende de escolher um lado"
+  }
+ ],
+ "decisoes": [
+  {
+   "texto": "incluir só estudos com análise instrumental dos voláteis",
+   "sugerido_por": "ia",
+   "registro_pesquisador": "aceito pelo pesquisador, anotado no protocolo"
+  }
+ ],
+ "declaracao_ia": "A IA montou as expressões de busca a partir do protocolo, leu os resumos na triagem e redigiu este relato. O pesquisador aceitou o critério de inclusão sugerido por ela e revisou o texto.",
+ "instrumentos": [],
+ "relato": "relato.md"
+}

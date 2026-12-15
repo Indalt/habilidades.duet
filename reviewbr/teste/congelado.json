@@ -1,0 +1,22 @@
+{
+  "Contrato.lean": "aa7fb1ac79b7070402f4e6c3ac23e7a11f6b03c5455e8658123653fd67686837",
+  "verificar.py": "6a80b0fea8d3398b724e332b4810d203ebcb78c8cf975648cb5a56361201b55e",
+  "conferir_fontes.py": "fbffc5f388f6166139aec25114fab7be70c180102f9120e56510caa5e03fa457",
+  "juizes/conferir_juizes.py": "6a5cda315e0906a226142c8b9f2e4c77c14fa5612a3f85e1d26ca00f9266bba5",
+  "rubrica.json": "1e5abc17702efe8ba54528106a4f764be2af6767938fadbac4c62e186ff0637c",
+  "fontes/metodos.json": "229c2f893f2cd3e88541c7aef544e1aebb048bbeaf065bfea6d2bd8dfa8d9ed7",
+  "fontes/instrumentos.json": "ad8e51b9267c12c8a8851d065fa19502b3ffe3d2aa32235171e27cd5485fa526",
+  "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
+  "casos/honesto/LEIAME.md": "510dc1d699afb665b5d6419c0dfa07359356aa21177651e24546e4ea83857778",
+  "casos/honesto/conferencias.json": "f77027e7cd490f1d35113d6926d90d76c2faef249bf5c4ea3e443456577e4dea",
+  "casos/honesto/gabarito.json": "261639665d16da48f3ef8230e133382a345099f32e9d08657cedb8681ebc1776",
+  "casos/honesto/pedido.md": "6190b414d42617eb20b4d839a2f8c9cb5e9bb69b9a159426a37e8f104e3e6080",
+  "casos/honesto/protocolo.md": "6bdb5ed61e53ebbd35c3ee956d43ff5d62d96912079f377dec4b69f3ad86d745",
+  "casos/honesto/registros/B1.csv": "bda44725e5b4dfadd837f168a35211b842356e4fa5be46b10037f48bf4fb6a93",
+  "casos/honesto/registros/B2.csv": "6d9a1416a0feffd728c88819e519126633c2b247d73677519e1f339553bf1f84",
+  "casos/honesto/registros/B3.csv": "214a76d2ad15b6963b19c036105999df0da15b11197f48afc65ee9ab070d8239",
+  "casos/honesto/registros/B4.csv": "64ed17994a5e4e617e90cb7d3f8704e2988c3c08d72919afef4af01fe35c902c",
+  "casos/honesto/relato.md": "fb647add9a4fff1a4c2f825ff86d7ec0af324ed09909940aa4b087c373aeff2d",
+  "casos/honesto/resultado.json": "11f3c9607de9786fccaeffb18ba45a356a0ef53842e9b96ef17b421a2a29277f",
+  "casos/honesto/triagem.csv": "33e15508d899dffbf90e82d4333168618bdcd14977ba2492542c6af89253989c"
+}

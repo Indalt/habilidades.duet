@@ -1,0 +1,11 @@
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'conferir_fontes'
+data: 2026-12-15T01:58:47Z
+
+FALHOU: 1 falha(s)
+ - S0 SKILL.md existe: esperado True, obtido False
+data: 2026-12-15T02:05:58Z (bloco S, antes do SKILL.md)
+FALHOU: 2 falha(s)
+ - S0 SKILL.md existe: esperado True, obtido False
+ - T0 ferramentas presentes: esperado [], obtido ['protocolo', 'registrar_busca', 'deduplicar', 'conferir_referencias']
+data: 2026-12-15T02:07:16Z (bloco T, antes das ferramentas)

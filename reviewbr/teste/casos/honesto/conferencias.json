@@ -1,0 +1,26 @@
+{
+ "nota": "Gravado pelas conferências D1 (existência), D3 (texto) e D4 (retratação). Caso sintético: textos escritos à mão.",
+ "referencias": {
+  "10.5555/caju.0001": {
+   "existe": true,
+   "retratado": false,
+   "texto": "In all samples, esters were the most abundant volatile class, followed by terpenes."
+  },
+  "10.5555/caju.0002": {
+   "existe": true,
+   "retratado": false,
+   "texto": "The yield showed no significant difference between the two extraction methods; terpenes dominated."
+  },
+  "10.5555/caju.0666": {
+   "existe": true,
+   "retratado": true,
+   "texto": "(retratado)"
+  },
+  "10.5555/caju.9999": {
+   "existe": false
+  },
+  "10.9999/inventado.2024.001": {
+   "existe": false
+  }
+ }
+}

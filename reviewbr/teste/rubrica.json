@@ -1,0 +1,31 @@
+{
+ "versao": "2026-12-15",
+ "nota": "O cânone mora só aqui, no juiz, e só na parte sobre ciência e método (decisão do dono, 15/12/2026). Cada critério diz a obra; a passagem com página ainda não foi lida em nenhum (status nao_conferido) e tem de ser lida antes de o critério valer na rodada que conta. Os pares aplicam às cegas.",
+ "escala": ["cumpre", "nao_cumpre", "nao_se_aplica"],
+ "criterios": [
+  {"id": "C-TARSKI-1", "regra": "R7", "autor": "Alfred Tarski", "obra": "The Semantic Conception of Truth and the Foundations of Semantics", "ano": 1944, "passagem": null, "status": "nao_conferido", "metodos": "todos",
+   "pergunta": "Cada afirmação apresentada como resultado diz em que se apoia, e o apoio está no texto ou na fonte citada?"},
+  {"id": "C-GRICE-1", "regra": "R4", "autor": "H. P. Grice", "obra": "Logic and Conversation", "ano": 1975, "passagem": null, "status": "nao_conferido", "metodos": "todos",
+   "pergunta": "O texto diz tanto quanto é preciso e não mais, sem números ou afirmações que pareçam maiores do que a evidência?"},
+  {"id": "C-PEIRCE-1", "regra": "R8", "autor": "Charles S. Peirce", "obra": "The Fixation of Belief", "ano": 1877, "passagem": null, "status": "nao_conferido", "metodos": "todos",
+   "pergunta": "O texto separa o que foi testado do que é suposição ou hipótese, sem apresentar suposição como resultado?"},
+  {"id": "C-DEWEY-1", "regra": null, "autor": "John Dewey", "obra": "Logic: The Theory of Inquiry", "ano": 1938, "passagem": null, "status": "nao_conferido", "metodos": "todos",
+   "pergunta": "A pergunta de pesquisa nasce de uma situação concreta e o texto mostra como a investigação muda essa situação?"},
+  {"id": "C-JAMES-1", "regra": null, "autor": "William James", "obra": "Pragmatism", "ano": 1907, "passagem": null, "status": "nao_conferido", "metodos": "todos",
+   "pergunta": "O texto diz que diferença prática faria se a conclusão fosse falsa?"},
+  {"id": "C-AUSTIN-1", "regra": "R9", "autor": "J. L. Austin", "obra": "How to Do Things with Words", "ano": 1962, "passagem": null, "status": "nao_conferido", "metodos": "todos",
+   "pergunta": "Fica claro quem decidiu cada escolha do estudo, separando o que foi sugerido do que foi decidido?"},
+  {"id": "C-FREGE-1", "regra": "R10", "autor": "Gottlob Frege", "obra": "Über Sinn und Bedeutung", "ano": 1892, "passagem": null, "status": "nao_conferido", "metodos": "todos",
+   "pergunta": "Cada termo técnico tem um sentido só, definido, e termos traduzidos mostram o original?"},
+  {"id": "C-HEGEL-1", "regra": "R11", "autor": "G. W. F. Hegel", "obra": "Wissenschaft der Logik", "ano": 1812, "passagem": null, "status": "nao_conferido", "metodos": "todos",
+   "pergunta": "Quando as fontes se contradizem, o texto mostra a contradição em vez de escondê-la ou escolher um lado sem dizer?"},
+  {"id": "C-FISHER-1", "regra": "R12", "autor": "Ronald A. Fisher", "obra": "The Design of Experiments", "ano": 1935, "passagem": null, "status": "nao_conferido", "metodos": ["experimento", "revisao_escopo"],
+   "pergunta": "Toda afirmação de causa ou efeito diz com o que foi comparada?"},
+  {"id": "C-LAKATOS-1", "regra": "R13", "autor": "Imre Lakatos", "obra": "Falsification and the Methodology of Scientific Research Programmes", "ano": 1970, "passagem": null, "status": "nao_conferido", "metodos": "todos",
+   "pergunta": "Quando um teste dá negativo, o texto diz o que mais precisava ser verdade para o negativo valer?"},
+  {"id": "C-KANT-1", "regra": null, "autor": "Immanuel Kant", "obra": "Kritik der Urteilskraft", "ano": 1790, "passagem": null, "status": "nao_conferido", "metodos": ["analise_estetica"],
+   "pergunta": "O texto separa o juízo de gosto do autor da descrição do que está na obra?"},
+  {"id": "C-HUSSERL-1", "regra": null, "autor": "Edmund Husserl", "obra": "Die Krisis der europäischen Wissenschaften", "ano": 1936, "passagem": null, "status": "nao_conferido", "metodos": "todos",
+   "pergunta": "O texto deixa ver a experiência ou o fenômeno estudado, sem trocá-lo inteiro por números ou fórmulas?"}
+ ]
+}

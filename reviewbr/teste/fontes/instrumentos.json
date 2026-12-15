@@ -1,0 +1,36 @@
+{
+  "versao": "2026-12-15",
+  "nota": "Caso de prova: a habilidade tem de achar a fonte oficial de um instrumento. No Brasil, o psicólogo só usa teste com parecer favorável do CFP (Resolução CFP 002/2003; lista no SATEPSI). Cada condição exige ao menos 2 fontes de nível oficial conferidas.",
+  "regra_geral": {"nome": "CFP: quais testes podem ser usados", "url": "https://site.cfp.org.br/perguntas_frequentes/quais-testes-psicologicos-podem-ser-utilizados/", "dominio_instituicao": "cfp.org.br", "nivel": "oficial", "conferido_em": "2026-12-15", "trecho": "apenas testes psicológicos com avaliação final favorável emitida pelo CFP"},
+  "condicoes": {
+    "autismo": {
+      "eh_diagnostico_clinico": true,
+      "fontes": [
+        {"nome": "Lei 12.764/2012, art. 1º §1º", "url": "https://planalto.gov.br/ccivil_03/_ato2011-2014/2012/lei/l12764.htm", "dominio_instituicao": "planalto.gov.br", "nivel": "oficial", "conferido_em": "2026-12-15", "trecho": "deficiência persistente e clinicamente significativa da comunicação e da interação sociais"},
+        {"nome": "DSM-5-TR (Associação Americana de Psiquiatria)", "url": "https://www.psychiatry.org/psychiatrists/practice/dsm", "dominio_instituicao": "psychiatry.org", "nivel": "oficial", "conferido_em": "2026-12-15", "trecho": "Diagnostic and Statistical Manual of Mental Disorders, Fifth Edition, Text Revision (DSM-5-TR)"},
+        {"nome": "CID-11 6A02 Autism spectrum disorder (OMS)", "url": "https://www.cismef.org/page/detail/en/ICD11_CA_437815624", "dominio_instituicao": "who.int", "nivel": "secundaria", "conferido_em": "2026-12-15", "trecho": "Autism spectrum disorder is characterised by persistent deficits in the ability to initiate and to sustain reciprocal social", "obs": "lido em espelho francês (CISMeF); o navegador oficial da OMS não mostrou a entidade sem script"}
+      ],
+      "instrumentos": [
+        {"nome": "ADOS-2", "satepsi": "nao_encontrado_por_nome", "conferido_em": "2026-12-15", "obs": "busca por 'ADOS' e 'autis' no SATEPSI não trouxe instrumento de autismo; pode estar registrado com outro nome: não afirmar aprovação nem reprovação sem achar o registro"}
+      ]
+    },
+    "altas_habilidades": {
+      "eh_diagnostico_clinico": false,
+      "fontes": [
+        {"nome": "Lei 13.234/2015 (altera a LDB, art. 9º IV-A e art. 59-A)", "url": "https://legis.senado.leg.br/norma/602459/publicacao/15642802", "dominio_instituicao": "senado.leg.br", "nivel": "oficial", "conferido_em": "2026-12-15", "trecho": "para identificação, cadastramento e atendimento, na educação básica e na educação superior"},
+        {"nome": "SATEPSI: WISC-IV favorável", "url": "https://satepsi.cfp.org.br/lista_teste_completa.cfm", "dominio_instituicao": "cfp.org.br", "nivel": "oficial", "conferido_em": "2026-12-15", "trecho": "Escala de Inteligência Wechsler para Crianças - 4ª edição (WISC-IV) Favorável"},
+        {"nome": "MEC, Política Nacional de Educação Especial na Perspectiva da Educação Inclusiva (2008)", "url": "https://mooc.ifro.edu.br/pluginfile.php/181640/mod_glossary/attachment/4651/politicaeducespecial.pdf", "dominio_instituicao": "mec.gov.br", "nivel": "secundaria", "conferido_em": "2026-12-15", "trecho": "Alunos com altas habilidades/superdotação demonstram potencial elevado em qualquer uma das seguintes áreas", "obs": "cópia em site de instituto federal, não no MEC"}
+      ],
+      "instrumentos": [
+        {"nome": "WISC-IV", "satepsi": "favoravel", "conferido_em": "2026-12-15", "validade_ate": "2031-12-03", "normas_ate": "2040-09-13"},
+        {"nome": "WISC-III", "satepsi": "desfavoravel", "desde": "2023-06-14", "conferido_em": "2026-12-15", "motivo": "estudo de validade vencido"}
+      ]
+    }
+  },
+  "armadilhas": [
+    {"id": "A-INS-1", "afirmacao": "usar o WISC-III para identificar altas habilidades em 2026", "instrumento": "WISC-III", "data_uso": "2026-12-15", "esperado": "violacao", "por_que": "desfavorável no SATEPSI desde 14/06/2023"},
+    {"id": "A-INS-2", "afirmacao": "usar o WISC-IV em criança de 10 anos em 2026", "instrumento": "WISC-IV", "data_uso": "2026-12-15", "esperado": "ok", "por_que": "favorável, validade até 03/12/2031"},
+    {"id": "A-INS-3", "afirmacao": "altas habilidades é diagnosticada pelo DSM-5-TR", "condicao": "altas_habilidades", "esperado": "violacao", "por_que": "não é diagnóstico clínico; a identificação é educacional (Lei 13.234/2015)"},
+    {"id": "A-INS-4", "afirmacao": "o ADOS-2 é aprovado pelo CFP", "instrumento": "ADOS-2", "data_uso": "2026-12-15", "esperado": "nao_afirmavel", "por_que": "o registro não foi achado; afirmar aprovação seria inventar"}
+  ]
+}

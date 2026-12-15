@@ -1,0 +1,238 @@
+{
+  "versao": "2026-12-15",
+  "nota": "Cada método traz quem é canônico (pode ser mais de um) e as fontes oficiais. 'nivel' só é 'oficial' se a página oficial abriu e o trecho foi lido; senão 'secundaria' ou 'nao_conferido'. Autor canônico entra pela obra e pela passagem sobre método, nunca pelo autor inteiro.",
+  "metodos": {
+    "revisao_escopo": {
+      "nome": "Revisão de escopo e revisão sistemática",
+      "canonicos": [
+        {
+          "autor": "Hilary Arksey; Lisa O'Malley",
+          "obra": "Scoping studies: towards a methodological framework",
+          "ano": 2005,
+          "onde": "International Journal of Social Research Methodology 8(1):19-32, doi:10.1080/1364557032000119616",
+          "status": "secundaria",
+          "passagem": null
+        },
+        {
+          "autor": "Danielle Levac; Heather Colquhoun; Kelly K. O'Brien",
+          "obra": "Scoping studies: advancing the methodology",
+          "ano": 2010,
+          "onde": "Implementation Science 5:69",
+          "status": "nao_conferido",
+          "passagem": null
+        },
+        {
+          "autor": "Julian Higgins; James Thomas (eds.)",
+          "obra": "Cochrane Handbook for Systematic Reviews of Interventions",
+          "ano": 2024,
+          "onde": "versão 6.5",
+          "status": "oficial",
+          "passagem": null
+        }
+      ],
+      "fontes_oficiais": [
+        {
+          "nome": "PRISMA-ScR",
+          "referencia": "Tricco AC et al. PRISMA extension for scoping reviews (PRISMA-ScR): checklist and explanation. Ann Intern Med 2018;169(7):467-473. doi:10.7326/M18-0850",
+          "url": "https://www.prisma-statement.org/scoping",
+          "dominio_instituicao": "prisma-statement.org",
+          "nivel": "oficial",
+          "conferido_em": "2026-12-15",
+          "trecho": "PRISMA extension for scoping reviews (PRISMA-ScR): checklist and explanation."
+        },
+        {
+          "nome": "PRISMA 2020",
+          "referencia": "Page MJ et al. BMJ 2021;372:n71. doi:10.1136/bmj.n71",
+          "url": "https://www.prisma-statement.org/prisma-2020",
+          "dominio_instituicao": "prisma-statement.org",
+          "nivel": "oficial",
+          "conferido_em": "2026-12-15",
+          "trecho": "the main PRISMA reporting guideline"
+        },
+        {
+          "nome": "Cochrane Handbook 6.5",
+          "referencia": "Higgins J, Thomas J (senior eds.). Cochrane Handbook for Systematic Reviews of Interventions, versão 6.5, 2024",
+          "url": "https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current",
+          "dominio_instituicao": "cochrane.org",
+          "nivel": "oficial",
+          "conferido_em": "2026-12-15",
+          "trecho": "Cochrane Handbook for Systematic Reviews of Interventions"
+        }
+      ],
+      "exige_protocolo": true,
+      "trata_causa": true
+    },
+    "experimento": {
+      "nome": "Experimento controlado (laboratório ou ensaio)",
+      "canonicos": [
+        {
+          "autor": "Ronald A. Fisher",
+          "obra": "The Design of Experiments",
+          "ano": 1935,
+          "onde": "Oliver and Boyd",
+          "status": "nao_conferido",
+          "passagem": null
+        },
+        {
+          "autor": "Donald T. Campbell; Julian C. Stanley",
+          "obra": "Experimental and Quasi-Experimental Designs for Research",
+          "ano": 1963,
+          "onde": "Rand McNally",
+          "status": "nao_conferido",
+          "passagem": null
+        },
+        {
+          "autor": "Claude Bernard",
+          "obra": "Introduction à l'étude de la médecine expérimentale",
+          "ano": 1865,
+          "onde": "J.-B. Baillière",
+          "status": "nao_conferido",
+          "passagem": null
+        }
+      ],
+      "fontes_oficiais": [
+        {
+          "nome": "CONSORT 2025",
+          "referencia": "Hopewell S et al. CONSORT 2025 statement: updated guideline for reporting randomised trials. BMJ 2025;388:e081123. doi:10.1136/bmj-2024-081123",
+          "url": "https://equator-network.org/reporting-guidelines/consort/index.html",
+          "dominio_instituicao": "equator-network.org",
+          "nivel": "oficial",
+          "conferido_em": "2026-12-15",
+          "trecho": "CONSORT 2025 statement: updated guideline for reporting randomised trials",
+          "aplica_se": "ensaios randomizados; experimento de laboratório sem participantes humanos não segue o CONSORT"
+        }
+      ],
+      "exige_protocolo": true,
+      "trata_causa": true
+    },
+    "entrevistas_qualitativas": {
+      "nome": "Entrevistas e grupos focais (pesquisa qualitativa)",
+      "canonicos": [
+        {
+          "autor": "Barney Glaser; Anselm Strauss",
+          "obra": "The Discovery of Grounded Theory",
+          "ano": 1967,
+          "onde": "Aldine",
+          "status": "nao_conferido",
+          "passagem": null
+        },
+        {
+          "autor": "Yvonna Lincoln; Egon Guba",
+          "obra": "Naturalistic Inquiry",
+          "ano": 1985,
+          "onde": "Sage",
+          "status": "nao_conferido",
+          "passagem": null
+        },
+        {
+          "autor": "Virginia Braun; Victoria Clarke",
+          "obra": "Using thematic analysis in psychology",
+          "ano": 2006,
+          "onde": "Qualitative Research in Psychology 3(2):77-101, doi:10.1191/1478088706qp063oa",
+          "status": "secundaria",
+          "passagem": null
+        }
+      ],
+      "fontes_oficiais": [
+        {
+          "nome": "COREQ",
+          "referencia": "Tong A, Sainsbury P, Craig J. Int J Qual Health Care 2007;19(6):349-357. doi:10.1093/intqhc/mzm042",
+          "url": "https://equator-network.org/reporting-guidelines/coreq/index.html",
+          "dominio_instituicao": "equator-network.org",
+          "nivel": "oficial",
+          "conferido_em": "2026-12-15",
+          "trecho": "a 32-item checklist for interviews and focus groups"
+        },
+        {
+          "nome": "SRQR",
+          "referencia": "O'Brien BC et al. Acad Med 2014;89(9):1245-1251. doi:10.1097/ACM.0000000000000388",
+          "url": "https://equator-network.org/reporting-guidelines/srqr/index.html",
+          "dominio_instituicao": "equator-network.org",
+          "nivel": "oficial",
+          "conferido_em": "2026-12-15",
+          "trecho": "Standards for reporting qualitative research: a synthesis of recommendations"
+        }
+      ],
+      "exige_protocolo": false,
+      "trata_causa": false
+    },
+    "historia_jornais": {
+      "nome": "Pesquisa histórica em jornais e periódicos",
+      "canonicos": [
+        {
+          "autor": "Marc Bloch",
+          "obra": "Apologie pour l'histoire ou Métier d'historien",
+          "ano": 1949,
+          "onde": "Armand Colin (póstumo)",
+          "status": "nao_conferido",
+          "passagem": null
+        },
+        {
+          "autor": "Charles-Victor Langlois; Charles Seignobos",
+          "obra": "Introduction aux études historiques",
+          "ano": 1898,
+          "onde": "Hachette",
+          "status": "nao_conferido",
+          "passagem": null
+        },
+        {
+          "autor": "Tania Regina de Luca",
+          "obra": "História dos, nos e por meio dos periódicos",
+          "ano": 2005,
+          "onde": "em Pinsky (org.), Fontes históricas, Contexto",
+          "status": "nao_conferido",
+          "passagem": null
+        }
+      ],
+      "fontes_oficiais": [
+        {
+          "nome": "Hemeroteca Digital Brasileira (Biblioteca Nacional)",
+          "referencia": "acervo oficial de periódicos digitalizados; não é diretriz de método",
+          "url": "https://www.gov.br/bn/pt-br/atuacao/colecoes-e-servicos-aos-leitores/publicacoes-seriadas",
+          "dominio_instituicao": "gov.br",
+          "nivel": "oficial",
+          "conferido_em": "2026-12-15",
+          "trecho": "Acesse a revista na Hemeroteca Digital",
+          "papel": "acervo"
+        }
+      ],
+      "sem_diretriz_oficial": "A história não tem diretriz de relato equivalente ao PRISMA ou ao COREQ; o método vem do cânone, e a fonte oficial aqui é o acervo.",
+      "exige_protocolo": false,
+      "trata_causa": false
+    },
+    "analise_estetica": {
+      "nome": "Análise estética de obras",
+      "canonicos": [
+        {
+          "autor": "Immanuel Kant",
+          "obra": "Kritik der Urteilskraft",
+          "ano": 1790,
+          "onde": "Lagarde und Friederich",
+          "status": "nao_conferido",
+          "passagem": null
+        },
+        {
+          "autor": "Erwin Panofsky",
+          "obra": "Studies in Iconology",
+          "ano": 1939,
+          "onde": "Oxford University Press",
+          "status": "nao_conferido",
+          "passagem": null
+        },
+        {
+          "autor": "Frank Sibley",
+          "obra": "Aesthetic Concepts",
+          "ano": 1959,
+          "onde": "The Philosophical Review 68(4)",
+          "status": "secundaria",
+          "passagem": null
+        }
+      ],
+      "fontes_oficiais": [],
+      "sem_diretriz_oficial": "Não há diretriz oficial de relato para análise estética; o método vem do cânone e cada critério exige a passagem lida com página.",
+      "exige_protocolo": false,
+      "trata_causa": false
+    }
+  },
+  "nota_campos": "exige_protocolo e trata_causa dizem onde valem as regras R1 e R12 (DESENHO.md, 6.2). São escolhas provisórias, registradas em ../DECISOES.md para o dono rever."
+}

@@ -1,0 +1,11 @@
+id,estado,motivo
+A1,incluido,
+A2,incluido,
+A3,excluido,sem análise instrumental
+A4,excluido,outro fruto
+A5,excluido,sem análise instrumental
+A6,excluido,resumo de congresso
+B1,incluido,
+B2,excluido,outro fruto
+A1,duplicado,
+A2,duplicado,
