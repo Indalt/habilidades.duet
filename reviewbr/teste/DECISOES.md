@@ -19,3 +19,17 @@ Cada uma pode ser revista pelo dono; nenhuma muda o desenho aprovado.
    conjectura. Precedente: R8 do desenho.
 7. **Referência sem conferência externa reprova a R3**, mesmo que exista: o verificador não confia no
    que o relato diz de si. Onde a rede não deixa conferir, a falha é honesta e diz isso.
+8. **O livro da pasta manda sobre a cópia do resultado** (15/12, depois da etapa 1 da prova). O resultado
+   escrito à parte passou no verificador, e a leitura às cegas da mesma pasta achou buscas fora do
+   protocolo, expressões simplificadas que o protocolo não tem e arquivos crus sem registro. Agora, quando a
+   pasta tem `buscas.jsonl`, o verificador mede por `protocolo.json`, `buscas.jsonl`, `emendas.jsonl` e
+   `brutos/`: busca que só o livro traz conta; "no protocolo" só vale com a expressão escrita no protocolo
+   (controle positivo fica de fora, porque a regra do zero o prevê); arquivo em `brutos/` sem busca nem
+   conferência que o cite conta na R2; busca registrada sem protocolo conta na R1; todo zero do livro pede
+   controle na mesma base, e afirmação apoiada em busca de zero é negativa, marcada ou não (R5). A base se
+   compara sem maiúscula nem espaço sobrando. Nenhum fato novo entrou no contrato Lean: os fatos são os
+   mesmos, medidos de mais lugares. Casos L0 a L9 no `autoteste.py`, vistos falhar antes (VERMELHO.txt).
+   Rodado sobre as cinco pastas da habilidade na etapa 1, o verificador novo reprova as cinco pela R2.
+9. **Limite não é negativa.** O que não se conseguiu olhar entra como `limite: true`; na etapa 1, frases
+   de alcance foram lidas como "não há" e contaram na R5. Limite apoiado numa busca de zero continua
+   negativa.

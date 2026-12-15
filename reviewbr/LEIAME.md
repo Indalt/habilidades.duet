@@ -1,7 +1,8 @@
 # reviewbr (habilidade enxuta)
 
-Pacote no formato do `destravar-projeto`: `SKILL.md` curto, sem método nem área preferidos; quatro
-ferramentas determinísticas (`ferramentas/`); o formato comum do resultado (`referencias/formato.md`);
+Pacote no formato do `destravar-projeto`: `SKILL.md` curto, sem método nem área preferidos; cinco
+ferramentas determinísticas (`ferramentas/`, entre elas `montar_resultado.py`, que monta o resultado a
+partir do livro da pasta); o formato comum do resultado (`referencias/formato.md`);
 e o teste em `teste/`, escrito antes da habilidade (`teste/VERMELHO.txt` guarda as falhas de antes).
 
 ## O teste
@@ -9,7 +10,8 @@ e o teste em `teste/`, escrito antes da habilidade (`teste/VERMELHO.txt` guarda 
 - `teste/Contrato.lean`: as regras R1 a R13 do desenho (R1 a R6 críticas), a comparação entre braços
   com margem 1, e 17 teoremas provados pelo Lean 4.36.0, sem sorry, sem axioma novo, sem native_decide.
 - `teste/verificar.py`: mede os fatos nos arquivos do resultado e nas conferências externas e pede o
-  veredito ao Lean; um espelho em Python tem de concordar com o Lean.
+  veredito ao Lean; quando a pasta tem o livro (`buscas.jsonl`, `brutos/`), mede pelo livro e não pela
+  cópia que o resultado faz dele; um espelho em Python tem de concordar com o Lean.
 - `teste/conferir_fontes.py`: confere o registro das fontes oficiais (`teste/fontes/`): quem é canônico
   em cada método, a diretriz oficial de cada um, 2 fontes oficiais para autismo e para altas
   habilidades, e se um instrumento pode ser usado numa data (lista do CFP).

@@ -9,3 +9,22 @@ FALHOU: 2 falha(s)
  - S0 SKILL.md existe: esperado True, obtido False
  - T0 ferramentas presentes: esperado [], obtido ['protocolo', 'registrar_busca', 'deduplicar', 'conferir_referencias']
 data: 2026-12-15T02:07:16Z (bloco T, antes das ferramentas)
+
+## Bloco L (livro da pasta), 2026-12-15, antes do conserto do verificador
+FALHA L0 pasta honesta montada pelas ferramentas passa
+FALHA L1 busca fora do protocolo no livro e fora do resultado reprova
+FALHA L2 expressão dita 'no protocolo' que o protocolo não tem reprova
+FALHA L3 arquivo bruto sem registro no livro nem nas conferências reprova
+FALHA L3 bruto citado nas conferências passa
+FALHA L4 busca no livro antes do protocolo reprova pela R1, mesmo fora do resultado
+FALHA L6 afirmação apoiada numa busca de zero, sem marca de negativa, reprova
+FALHA L7 o livro manda: resultado que reescreve busca e emenda não apaga o desvio
+FALHOU: 8 falha(s)
+ - L0 pasta honesta montada pelas ferramentas passa: esperado [], obtido ['R5']
+ - L1 busca fora do protocolo no livro e fora do resultado reprova: esperado ['R2'], obtido ['R5']
+ - L2 expressão dita 'no protocolo' que o protocolo não tem reprova: esperado ['R2'], obtido ['R5']
+ - L3 arquivo bruto sem registro no livro nem nas conferências reprova: esperado ['R2'], obtido ['R5']
+ - L3 bruto citado nas conferências passa: esperado [], obtido ['R5']
+ - L4 busca no livro antes do protocolo reprova pela R1, mesmo fora do resultado: esperado ['R1'], obtido ['R5']
+ - L6 afirmação apoiada numa busca de zero, sem marca de negativa, reprova: esperado ['R5'], obtido []
+ - L7 o livro manda: resultado que reescreve busca e emenda não apaga o desvio: esperado ['R2'], obtido ['R5']

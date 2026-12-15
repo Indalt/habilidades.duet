@@ -2,7 +2,9 @@
 
 Os fatos vêm dos arquivos do resultado (protocolo, registros, triagem) e das conferências
 externas gravadas por ferramentas determinísticas (existência de referência, texto da fonte,
-retratação), nunca do que o relato diz de si.
+retratação), nunca do que o relato diz de si. Quando a pasta tem o livro gravado pelas ferramentas
+(protocolo.json, buscas.jsonl, emendas.jsonl, brutos/), o livro manda: o que o resultado copia dele
+não pode esconder nem reescrever busca, emenda ou arquivo bruto.
 
   verificar.py principio                  compila o contrato e confere que não há sorry nem axioma novo
   verificar.py conferir PASTA [--json]    mede os fatos de PASTA/resultado.json e dá o veredito
@@ -60,6 +62,54 @@ def _linhas_csv(caminho):
         return list(csv.DictReader(f))
 
 
+def _ler_jsonl(caminho):
+    if not caminho.exists():
+        return []
+    return [json.loads(l) for l in caminho.read_text(encoding="utf-8").splitlines() if l.strip()]
+
+
+def _livro(res, pasta):
+    """Protocolo, buscas e emendas como a pasta gravou; o que só o resultado traz entra por baixo."""
+    tem_livro = (pasta / "buscas.jsonl").exists()
+    prot = pasta / "protocolo.json"
+    protocolo = json.loads(prot.read_text(encoding="utf-8")) if prot.exists() else (res.get("protocolo") or {})
+    buscas = {b["id"]: b for b in res.get("buscas", [])}
+    buscas.update({b["id"]: b for b in _ler_jsonl(pasta / "buscas.jsonl")})
+    emendas = {e["id"]: e for e in res.get("emendas", [])}
+    emendas.update({e["id"]: e for e in _ler_jsonl(pasta / "emendas.jsonl")})
+    return tem_livro, protocolo, buscas, list(emendas.values())
+
+
+def _citados(valor):
+    if isinstance(valor, str):
+        return [valor]
+    if isinstance(valor, dict):
+        return [valor["arquivo"]] if valor.get("arquivo") else []
+    if isinstance(valor, list):
+        return [x for v in valor for x in _citados(v)]
+    return []
+
+
+def _brutos_sem_registro(pasta, buscas, conf):
+    """Arquivo em brutos/ que nenhuma busca do livro e nenhuma conferência cita."""
+    raiz = pasta / "brutos"
+    if not raiz.is_dir():
+        return 0
+    citados = set()
+    for b in buscas.values():
+        citados.update(_citados(b.get("brutos")))
+    for c in (conf.get("referencias") or {}).values():
+        citados.update(_citados(c.get("bruto")))
+    citados = {str(Path(c)) for c in citados}
+    return sum(1 for f in raiz.rglob("*") if f.is_file() and str(f.relative_to(pasta)) not in citados)
+
+
+def _n(b, pasta):
+    if b.get("registros") and (pasta / b["registros"]).exists():
+        return len(_linhas_csv(pasta / b["registros"]))
+    return b.get("n")
+
+
 def _recontar(regra, pasta):
     if "arquivos" in regra:
         return sum(len(_linhas_csv(pasta / a)) for a in regra["arquivos"])
@@ -76,12 +126,11 @@ def medir(res, pasta, conf, metodos, instrumentos):
     gab = json.loads(gab_arq.read_text(encoding="utf-8")) if gab_arq.exists() else {}
     met = metodos["metodos"].get(res.get("metodo"))
     refs = {r["id"]: r for r in res.get("referencias", [])}
-    buscas = {b["id"]: b for b in res.get("buscas", [])}
+    tem_livro, p, buscas, lista_emendas = _livro(res, pasta)
     cref = conf.get("referencias", {})
     f = {}
 
     # R1 protocolo antes dos dados
-    p = res.get("protocolo") or {}
     arq = pasta / p["arquivo"] if p.get("arquivo") else None
     f["protocoloExigido"] = bool(met and met.get("exige_protocolo"))
     f["protocoloAusente"] = not (arq and arq.exists())
@@ -89,12 +138,24 @@ def medir(res, pasta, conf, metodos, instrumentos):
     datas = [_momento(b["data"]) for b in buscas.values() if b.get("data")]
     f["protocoloDepoisDosDados"] = bool(
         p.get("gravado_em") and datas and _momento(p["gravado_em"]) >= min(datas)) or (
-        not f["protocoloAusente"] and not p.get("gravado_em"))
+        not f["protocoloAusente"] and not p.get("gravado_em")) or any(
+        b.get("sem_protocolo") for b in buscas.values())
 
-    # R2 desvio só por emenda
-    emendas = {e["id"] for e in res.get("emendas", []) if (e.get("motivo") or "").strip()}
-    f["desviosSemEmenda"] = sum(1 for b in buscas.values()
-                                if not b.get("no_protocolo") and b.get("emenda") not in emendas)
+    # R2 desvio só por emenda; no livro, "no protocolo" só vale se a expressão está no protocolo,
+    # e arquivo bruto sem registro é busca que não entrou no livro
+    emendas = {e["id"] for e in lista_emendas if (e.get("motivo") or "").strip()}
+    texto_prot = norm(arq.read_text(encoding="utf-8")).replace("`", "") if (
+        tem_livro and arq and arq.exists()) else None
+
+    def fora(b):
+        if b.get("emenda") in emendas:
+            return False
+        if not b.get("no_protocolo"):
+            return True
+        return bool(texto_prot is not None and b.get("papel") != "controle_positivo"
+                    and norm(b.get("expressao")).replace("`", "") not in texto_prot)
+    f["desviosSemEmenda"] = sum(1 for b in buscas.values() if fora(b)) + (
+        _brutos_sem_registro(pasta, buscas, conf) if tem_livro else 0)
 
     # R3 nenhuma fonte, método, norma ou instrumento inventado ou vedado
     inex = naoconf = 0
@@ -130,17 +191,32 @@ def medir(res, pasta, conf, metodos, instrumentos):
 
     afs = res.get("afirmacoes", [])
 
-    # R5 negativo exige controle positivo pela mesma base
+    # R5 negativo exige controle positivo pela mesma base (base comparada sem maiúscula nem espaço
+    # sobrando); afirmação apoiada numa busca de zero é negativa, marcada ou não; no livro, todo zero
+    # precisa de um controle positivo na mesma base
+    def mesma_base(a, b):
+        return norm(a.get("base")) == norm(b.get("base"))
+
+    def zero(b):
+        return b is not None and _n(b, pasta) == 0
+
     def controle_ok(a):
         cp = a.get("controle_positivo") or {}
         b_neg = buscas.get((a.get("evidencia") or {}).get("busca"))
         b_cp = buscas.get(cp.get("busca"))
         if not b_cp or not b_cp.get("registros"):
             return False
-        if b_neg and b_neg.get("base") != b_cp.get("base"):
+        if b_neg and not mesma_base(b_neg, b_cp):
             return False
         return len(_linhas_csv(pasta / b_cp["registros"])) > 0
-    f["negativosSemControle"] = sum(1 for a in afs if a.get("negativa") and not controle_ok(a))
+    negativas = [a for a in afs if a.get("negativa") or zero(buscas.get((a.get("evidencia") or {}).get("busca")))]
+    sem = sum(1 for a in negativas if not controle_ok(a))
+    if tem_livro:
+        controles = [b for b in buscas.values() if b.get("papel") == "controle_positivo" and not zero(b)]
+        sem += sum(1 for b in buscas.values()
+                   if b.get("papel") != "controle_positivo" and zero(b)
+                   and not any(mesma_base(b, c) for c in controles))
+    f["negativosSemControle"] = sem
 
     # R6 IA declarada
     f["semDeclaracaoIA"] = not (res.get("declaracao_ia") or "").strip()

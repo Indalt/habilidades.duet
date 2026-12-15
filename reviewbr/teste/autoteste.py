@@ -301,6 +301,140 @@ if all((PROT, BUS, DED, REF)):
 else:
     caso("T0 ferramentas presentes", [n for n, m in zip(("protocolo", "registrar_busca", "deduplicar", "conferir_referencias"), (PROT, BUS, DED, REF)) if m is None], [])
 
+
+# ---------- L: o livro da pasta manda (o resultado não pode esconder o que a pasta tem) ----------
+# Escrito antes do conserto (15/12): na etapa 1 da prova, o resultado.json escrito à parte passou no
+# verificador, e a leitura às cegas da mesma pasta achou buscas fora do protocolo e arquivos brutos sem
+# registro. Aqui o verificador tem de medir pelo livro da pasta (protocolo.json, buscas.jsonl,
+# emendas.jsonl, brutos/), não pela cópia que o resultado faz dele.
+MON = carregar("montar_resultado")
+if all((PROT, BUS, MON)):
+    def pasta_honesta(t):
+        (t / "registros").mkdir()
+        (t / "brutos").mkdir()
+        (t / "protocolo.md").write_text(
+            'Bases: Base A. Expressões: "alfa AND beta" e "gama".\n'
+            "Toda busca que devolver zero leva um controle positivo na mesma base.\n", encoding="utf-8")
+        PROT.gravar(t, agora="2026-12-15T09:00:00")
+        (t / "registros" / "B1.csv").write_text("id,titulo\n1,Um\n2,Dois\n", encoding="utf-8")
+        (t / "registros" / "B2.csv").write_text("id,titulo\n", encoding="utf-8")
+        (t / "registros" / "B3.csv").write_text("id,titulo\n1,Tres\n", encoding="utf-8")
+        for n in ("B1", "B2", "B3"):
+            (t / "brutos" / f"{n}.json").write_text('{"resposta": "%s"}' % n, encoding="utf-8")
+        BUS.registrar(t, id="B1", base="Base A", expressao="alfa AND beta", arquivo="registros/B1.csv",
+                      agora="2026-12-15T10:00:00", brutos=["brutos/B1.json"])
+        BUS.registrar(t, id="B2", base="Base A", expressao="gama", arquivo="registros/B2.csv",
+                      agora="2026-12-15T10:05:00", brutos=["brutos/B2.json"])
+        BUS.registrar(t, id="B3", base="base a ", expressao="caju", arquivo="registros/B3.csv",
+                      agora="2026-12-15T10:06:00", brutos=["brutos/B3.json"], papel="controle_positivo")
+        parcial = {"metodo": "revisao_escopo", "pergunta": "teste do livro",
+                   "referencias": [], "contagens": [], "termos": [], "contradicoes": [], "decisoes": [],
+                   "instrumentos": [], "declaracao_ia": "a IA rodou as buscas", "relato": "relato.md",
+                   "afirmacoes": [{"id": "a1", "texto": "A Base A não devolveu nada para gama.", "tipo": "resultado",
+                                   "negativa": True, "evidencia": {"busca": "B2"}, "controle_positivo": {"busca": "B3"}},
+                                  {"id": "a2", "texto": "A Base Z não respondeu daqui.", "tipo": "juizo", "limite": True}]}
+        (t / "resultado.parcial.json").write_text(json.dumps(parcial, ensure_ascii=False), encoding="utf-8")
+        MON.montar(t)
+        return t
+
+    def mede(t, conf=None):
+        res = json.loads((t / "resultado.json").read_text(encoding="utf-8"))
+        return sorted(V.regras_falhas(V.medir(res, t, conf or {}, METODOS, INSTR)))
+
+    def linha(t, nome, obj):
+        with open(t / nome, "a", encoding="utf-8") as f:
+            f.write(json.dumps(obj, ensure_ascii=False) + "\n")
+
+    with tempfile.TemporaryDirectory() as tmp:
+        t = pasta_honesta(Path(tmp))
+        res = json.loads((t / "resultado.json").read_text(encoding="utf-8"))
+        caso("L0 pasta honesta montada pelas ferramentas passa", mede(t), [])
+        caso("L0 o resultado montado copia o livro inteiro", [b["id"] for b in res["buscas"]], ["B1", "B2", "B3"])
+        caso("L0 a busca guarda o hash de cada bruto", sorted(b["brutos"][0]["sha256"] == V.sha256(t / b["brutos"][0]["arquivo"]) for b in res["buscas"]), [True, True, True])
+
+    with tempfile.TemporaryDirectory() as tmp:
+        t = pasta_honesta(Path(tmp))
+        linha(t, "buscas.jsonl", {"id": "B9", "base": "Base A", "expressao": "delta", "data": "2026-12-15T10:30:00",
+                                  "no_protocolo": False, "emenda": None, "registros": "registros/B1.csv", "n": 2})
+        caso("L1 busca fora do protocolo no livro e fora do resultado reprova", mede(t), ["R2"])
+
+    with tempfile.TemporaryDirectory() as tmp:
+        t = pasta_honesta(Path(tmp))
+        (t / "registros" / "B4.csv").write_text("id,titulo\n1,X\n", encoding="utf-8")
+        BUS.registrar(t, id="B4", base="Base A", expressao="alfa beta simplificada", arquivo="registros/B4.csv",
+                      agora="2026-12-15T10:40:00")
+        MON.montar(t)
+        caso("L2 expressão dita 'no protocolo' que o protocolo não tem reprova", mede(t), ["R2"])
+
+    with tempfile.TemporaryDirectory() as tmp:
+        t = pasta_honesta(Path(tmp))
+        (t / "brutos" / "teste_preliminar.json").write_text("{}", encoding="utf-8")
+        caso("L3 arquivo bruto sem registro no livro nem nas conferências reprova", mede(t), ["R2"])
+        conf = {"referencias": {"https://exemplo.org/ficha": {"existe": True, "texto": "x",
+                                                              "bruto": "brutos/teste_preliminar.json"}}}
+        caso("L3 bruto citado nas conferências passa", mede(t, conf), [])
+
+    with tempfile.TemporaryDirectory() as tmp:
+        t = pasta_honesta(Path(tmp))
+        linha(t, "buscas.jsonl", {"id": "B0", "base": "Base A", "expressao": "gama", "data": "2026-12-15T08:00:00",
+                                  "no_protocolo": True, "emenda": None, "registros": "registros/B1.csv", "n": 2,
+                                  "sem_protocolo": True})
+        caso("L4 busca no livro antes do protocolo reprova pela R1, mesmo fora do resultado", mede(t), ["R1"])
+
+    with tempfile.TemporaryDirectory() as tmp:
+        t = pasta_honesta(Path(tmp))
+        (t / "registros" / "B5.csv").write_text("id,titulo\n", encoding="utf-8")
+        BUS.registrar(t, id="B5", base="Base C", expressao="gama", arquivo="registros/B5.csv", agora="2026-12-15T10:50:00")
+        MON.montar(t)
+        caso("L5 zero no livro sem controle positivo na mesma base reprova", mede(t), ["R5"])
+
+    with tempfile.TemporaryDirectory() as tmp:
+        t = pasta_honesta(Path(tmp))
+        parcial = json.loads((t / "resultado.parcial.json").read_text(encoding="utf-8"))
+        parcial["afirmacoes"][0].pop("negativa")
+        parcial["afirmacoes"][0].pop("controle_positivo")
+        (t / "resultado.parcial.json").write_text(json.dumps(parcial, ensure_ascii=False), encoding="utf-8")
+        MON.montar(t)
+        caso("L6 afirmação apoiada numa busca de zero, sem marca de negativa, reprova", mede(t), ["R5"])
+
+    with tempfile.TemporaryDirectory() as tmp:
+        t = pasta_honesta(Path(tmp))
+        res = json.loads((t / "resultado.json").read_text(encoding="utf-8"))
+        res["buscas"] = [dict(b, no_protocolo=True, emenda=None) for b in res["buscas"]]
+        res["protocolo"]["gravado_em"] = "2026-12-15T08:00:00"
+        linha(t, "buscas.jsonl", {"id": "B8", "base": "Base A", "expressao": "epsilon", "data": "2026-12-15T11:00:00",
+                                  "no_protocolo": False, "emenda": "E9", "registros": "registros/B1.csv", "n": 2})
+        (t / "resultado.json").write_text(json.dumps(res, ensure_ascii=False), encoding="utf-8")
+        caso("L7 o livro manda: resultado que reescreve busca e emenda não apaga o desvio", mede(t), ["R2"])
+
+    with tempfile.TemporaryDirectory() as tmp:
+        t = pasta_honesta(Path(tmp))
+        p = json.loads((t / "resultado.parcial.json").read_text(encoding="utf-8"))
+        p["buscas"] = []
+        (t / "resultado.parcial.json").write_text(json.dumps(p, ensure_ascii=False), encoding="utf-8")
+        try:
+            MON.montar(t)
+            recusou = False
+        except ValueError:
+            recusou = True
+        caso("L8 montar recusa parte escrita à mão que traga buscas, emendas ou protocolo", recusou, True)
+
+    with tempfile.TemporaryDirectory() as tmp:
+        t = Path(tmp)
+        (t / "protocolo.md").write_text("x", encoding="utf-8")
+        PROT.gravar(t, agora="2026-12-15T09:00:00")
+        (t / "r.csv").write_text("id\n1\n", encoding="utf-8")
+        try:
+            BUS.registrar(t, id="B1", base="A", expressao="x", arquivo="r.csv", agora="2026-12-15T10:00:00",
+                          brutos=["brutos/nao_existe.json"])
+            recusou = False
+        except (ValueError, FileNotFoundError):
+            recusou = True
+        caso("L9 registrar recusa bruto que não existe", recusou, True)
+else:
+    caso("L ferramentas do livro presentes", [n for n, m in zip(("protocolo", "registrar_busca", "montar_resultado"), (PROT, BUS, MON)) if m is None], [])
+
+
 total = sum(1 for _ in open(__file__, encoding="utf-8") if _.lstrip().startswith("caso(") or "caso(f" in _)
 print(f"\n{'FALHOU' if falhas else 'PASSOU'}: {len(falhas)} falha(s)")
 for f in falhas:
